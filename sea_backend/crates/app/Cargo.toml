@@ -1,0 +1,24 @@
+[package]
+name = "app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# El binario se sigue llamando `sea_backend`.
+[[bin]]
+name = "sea_backend"
+path = "src/main.rs"
+
+[dependencies]
+portal_api = { workspace = true }
+migracion  = { workspace = true }
+# A futuro, otros canales: bot, panel, webhooks…
+tokio              = { workspace = true }
+axum               = { workspace = true }
+tower-http         = { workspace = true }
+sea-orm            = { workspace = true }
+dotenvy            = { workspace = true }
+anyhow             = { workspace = true }
+tracing            = { workspace = true }
+tracing-subscriber = { workspace = true }

@@ -1,0 +1,15 @@
+[build]
+target = "index.html"
+dist = "dist"
+
+[serve]
+address = "127.0.0.1"
+port = 3200
+
+# Trunk descarga el CLI standalone de Tailwind (sin Node) en esta versión.
+[tools]
+tailwindcss = "4.1.13"
+
+# Cuando exista portal_api, las llamadas a /api se reenvían al backend local:
+# [[proxy]]
+# backend = "http://127.0.0.1:3300/api/"

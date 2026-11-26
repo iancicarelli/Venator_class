@@ -1,0 +1,17 @@
+[package]
+name = "migracion"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "migracion"
+path = "src/main.rs"
+
+[dependencies]
+sea-orm-migration = { workspace = true }
+tokio             = { workspace = true }

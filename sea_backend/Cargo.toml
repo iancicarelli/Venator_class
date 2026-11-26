@@ -1,0 +1,59 @@
+# Workspace del monolito modular de Venator.
+#
+# Dependencias en UNA sola dirección:  canales → dominio
+# Ningún crate de dominio puede depender de un canal. Si hace falta una capa de integraciones,
+# va debajo del dominio y no depende de nadie del workspace.
+[workspace]
+resolver = "3"
+members = [
+    "crates/app",
+    "crates/migracion",
+    "crates/dominio/clientes",
+    "crates/dominio/contratos",
+    "crates/dominio/pagos",
+    "crates/dominio/cuentas",
+    "crates/canales/portal_api",
+]
+default-members = ["crates/app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"   # mínimo que exige sea-orm 2.0; el toolchain fijado es 1.97.1
+publish = false
+
+# Versiones compartidas: cada crate las usa con `dep = { workspace = true }`.
+# Verificadas juntas el 2026-11-23 (`cargo check` + `cargo tree -d`): una sola versión de sqlx,
+# axum-core y tower-service en el árbol. Al subir una, subir en bloque y volver a verificar.
+[workspace.dependencies]
+# Base de datos. El driver (feature `sqlx-postgres` / `sqlx-sqlite`) se agrega al cerrar la
+# decisión A2 de PROYECTO.md.
+sea-orm           = { version = "2.0.4", default-features = false, features = ["macros", "with-chrono", "with-json"] }
+sea-orm-migration = { version = "2.0.4", default-features = false }
+
+# Servidor HTTP
+tokio      = { version = "1.54.1", features = ["full"] }
+axum       = "0.8.9"
+axum-extra = { version = "0.12.6", features = ["cookie"] }
+tower-http = { version = "0.7.1", features = ["fs", "trace"] }   # estáticos del front + logs
+utoipa     = { version = "6.0.0", features = ["chrono", "axum_extras"] }   # contrato OpenAPI
+
+# Utilidades
+serde              = { version = "1.0.229", features = ["derive"] }
+serde_json         = "1.0.154"
+chrono             = { version = "0.4.45", features = ["serde"] }
+thiserror          = "2.0.21"
+anyhow             = "1.0.105"
+tracing            = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+dotenvy            = "0.15.7"
+rand               = "0.10.4"    # ids de sesión demo
+base64             = "0.22.1"    # id de sesión en la cookie
+
+# Crates internos (path) para no repetir rutas relativas.
+clientes   = { path = "crates/dominio/clientes" }
+contratos  = { path = "crates/dominio/contratos" }
+pagos      = { path = "crates/dominio/pagos" }
+cuentas    = { path = "crates/dominio/cuentas" }
+portal_api = { path = "crates/canales/portal_api" }
+migracion  = { path = "crates/migracion" }

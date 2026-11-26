@@ -1,0 +1,18 @@
+[package]
+name = "venator-front"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+leptos = { version = "0.8.0", features = ["csr"] }
+leptos_router = { version = "0.8.0" }
+console_error_panic_hook = "0.1"
+
+# Este crate solo se compila a wasm, así que el perfil release es directamente el perfil de
+# tamaño. Si el front entra al workspace del backend, este bloque se muda al Cargo.toml raíz como
+# perfil aparte: ahí `release` también lo usa el servidor, que no quiere `opt-level = 'z'`.
+[profile.release]
+opt-level = 'z'
+lto = true
+codegen-units = 1
+panic = "abort"

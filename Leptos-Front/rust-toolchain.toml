@@ -1,0 +1,9 @@
+# Fija el toolchain para que el build del servidor dé exactamente lo mismo que el de desarrollo.
+#
+# rustup lo lee solo al entrar al directorio: el administrador no tiene que elegir versión ni
+# acordarse de agregar el target de wasm a mano, que es el paso que más se olvida y el que produce
+# el error menos claro ("can't find crate for `core`").
+[toolchain]
+channel = "1.97.1"
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"

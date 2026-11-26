@@ -1,0 +1,29 @@
+/* Tokens de color. Paleta PROVISORIA heredada: se reemplaza por completo en el rediseño del
+   front. Regla que se mantiene: ningún hex ni rgba() fuera de este archivo. */
+
+:root {
+  --bg: #0b1e33;
+  --bg-soft: #14385c;
+  --surface: #132c48;
+  --surface-raised: #163d64;
+  --primary: #ffb627;
+  --on-primary: #0b1e33;
+  --secondary: #38bdf8;
+  --text: #eaf2fa;
+  --muted: #7c93ad;
+  --muted-strong: #94a7bc;
+  --danger: #ff8a8a;
+  --success: #7ee0a8;
+  --brand-accent: #8dc63e;
+
+  --border: rgba(234, 242, 250, 0.14);
+  --track: rgba(234, 242, 250, 0.08);
+  --shadow: 0 18px 40px rgba(3, 10, 20, 0.45);
+  --shadow-primary: 0 10px 24px rgba(255, 182, 39, 0.28);
+
+  /* Fondo */
+  --ambient-cool: rgba(56, 189, 248, 0.1);
+  --ambient-deep: rgba(3, 10, 20, 0.55);
+  --grid-line: rgba(234, 242, 250, 0.045);
+  --pattern-line: rgba(234, 242, 250, 0.07);
+}

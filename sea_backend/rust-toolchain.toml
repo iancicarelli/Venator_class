@@ -1,0 +1,5 @@
+# Mismo toolchain que Leptos-Front (sin el target wasm: el backend es nativo).
+[toolchain]
+channel = "1.97.1"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

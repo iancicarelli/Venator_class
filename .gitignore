@@ -1,0 +1,12 @@
+# Documentos internos (no se publican)
+CLAUDE.md
+PROYECTO.md
+
+# Secretos
+.env
+**/.env
+
+# Builds
+target/
+**/target/
+Leptos-Front/dist/

@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Tailwind lee las clases directamente de los .rs. */
+@source "../src";
+
+/* Los colores de Tailwind SON los tokens: se borra la paleta por defecto para que no se pueda
+   escribir `bg-blue-500` y salirse de la marca. */
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-secondary: var(--secondary);
+  --color-ink: var(--text);
+  --color-muted: var(--muted-strong);
+  --color-line: var(--border);
+  --color-track: var(--track);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-accent: var(--brand-accent);
+
+  --shadow-card: var(--shadow);
+  --shadow-cta: var(--shadow-primary);
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Fondo provisorio (se reemplaza en el rediseño): rampa, focos fríos y un patrón de líneas.
+     Va fijo al viewport (pseudo-elemento y no `background-attachment`, que iOS ignora). */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-image:
+      repeating-linear-gradient(
+        74deg,
+        transparent 0 9rem,
+        var(--pattern-line) 9rem 9.07rem,
+        transparent 9.07rem 21rem
+      ),
+      repeating-linear-gradient(
+        68deg,
+        transparent 0 13rem,
+        var(--grid-line) 13rem 13.06rem,
+        transparent 13.06rem 27rem
+      ),
+      radial-gradient(70rem 45rem at 12% -5%, var(--ambient-cool), transparent 62%),
+      radial-gradient(60rem 45rem at 50% 108%, var(--ambient-cool), transparent 62%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-soft) 100%);
+    pointer-events: none;
+  }
+
+  /* Viñeta: encierra la composición y deja el centro, donde va el contenido, como iluminado. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(
+      120% 100% at 50% 45%,
+      transparent 45%,
+      var(--ambient-deep) 100%
+    );
+    pointer-events: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 3px;
+    border-radius: 0.5rem;
+  }
+}
+
+/* Botones: clase y no componente porque se aplican igual a <a> y a <button>. */
+@layer components {
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border
+      border-transparent px-4 py-2.5 text-sm font-semibold whitespace-nowrap no-underline
+      transition duration-200;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-on-primary shadow-cta hover:brightness-110;
+  }
+
+  .btn-ghost {
+    @apply border-line text-ink hover:border-secondary hover:bg-surface;
+  }
+
+  .btn-block {
+    @apply w-full;
+  }
+}
