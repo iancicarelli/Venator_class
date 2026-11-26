@@ -1,29 +1,58 @@
-/* Tokens de color. Paleta PROVISORIA heredada: se reemplaza por completo en el rediseño del
-   front. Regla que se mantiene: ningún hex ni rgba() fuera de este archivo. */
+/* Tokens de color de Venator (sistema visual v1, a partir de blankinside.co.uk). Solo modo claro.
+   Regla: ningún hex ni rgba() fuera de este archivo.
+
+   - Tinta: el azul profundo de Blank Inside es el color del TEXTO, no un negro.
+   - Marca interactiva: el azul medio, SOLO en elementos interactivos principales (botón primario,
+     enlace e ítem activo). Así no se confunde con el texto.
+   - Bandas decorativas (banners): azul profundo o azul medio con texto blanco.
+   - Estados: texto + fondo + punto. Todos los textos cumplen AA (≥ 4,5:1) sobre su fondo. */
 
 :root {
-  --bg: #0b1e33;
-  --bg-soft: #14385c;
-  --surface: #132c48;
-  --surface-raised: #163d64;
-  --primary: #ffb627;
-  --on-primary: #0b1e33;
-  --secondary: #38bdf8;
-  --text: #eaf2fa;
-  --muted: #7c93ad;
-  --muted-strong: #94a7bc;
-  --danger: #ff8a8a;
-  --success: #7ee0a8;
-  --brand-accent: #8dc63e;
+  /* Azules */
+  --tinta: #130071; /* texto fuerte y bandas profundas; blanco encima 16,6:1 */
+  --marca: #334fb4; /* interactivos principales; blanco encima 7,2:1 */
+  --marca-hover: #283f96;
+  --marca-tinte: #e8ecfa; /* fondo del ítem activo; marca encima 6,1:1 */
+  --lavanda: #8971ff; /* decorativo y anillo de foco */
+  --lavanda-clara: #c9c4ff; /* texto secundario sobre tinta: 10,1:1 */
+  --rosa: #ff004e; /* acento decorativo mínimo (sticker) y punto de error */
 
-  --border: rgba(234, 242, 250, 0.14);
-  --track: rgba(234, 242, 250, 0.08);
-  --shadow: 0 18px 40px rgba(3, 10, 20, 0.45);
-  --shadow-primary: 0 10px 24px rgba(255, 182, 39, 0.28);
+  /* Escala neutra (gris con sesgo azul) */
+  --n-0: #ffffff;
+  --n-25: #f3f3f7;
+  --n-50: #eeeef5;
+  --n-100: #e6e7f1;
+  --n-200: #dcdeec;
+  --n-300: #c5c8dd;
+  --n-500: #7e81a6;
+  --n-600: #4e5180;
 
-  /* Fondo */
-  --ambient-cool: rgba(56, 189, 248, 0.1);
-  --ambient-deep: rgba(3, 10, 20, 0.55);
-  --grid-line: rgba(234, 242, 250, 0.045);
-  --pattern-line: rgba(234, 242, 250, 0.07);
+  /* Roles */
+  --fondo: var(--n-25); /* fondo general */
+  --tarjeta: var(--n-0);
+  --borde: var(--n-200); /* contorno de tarjetas y barras */
+  --divisor: var(--n-100); /* líneas entre filas */
+  --texto-fuerte: var(--tinta); /* títulos, montos, etiquetas: 16,6:1 */
+  --texto-debil: var(--n-600); /* fechas, folios, notas: 7,5:1 */
+  --texto-tenue: var(--n-500); /* solo placeholders e íconos desactivados */
+
+  /* Estados */
+  --ok: #0e7a4e;
+  --ok-fondo: #e7f5ee;
+  --ok-punto: #16a06a;
+  --aviso: #9a4a05;
+  --aviso-fondo: #fdf1de;
+  --aviso-punto: #f29a1d;
+  --error: #b3123a;
+  --error-fondo: #fde8ed;
+  --error-punto: #ff004e;
+
+  /* Profundidad: sombras teñidas de tinta, en capas (contacto + ambiente). */
+  --sombra-suave: 0 1px 2px rgba(19, 0, 113, 0.06), 0 6px 18px -8px rgba(19, 0, 113, 0.16);
+  --sombra-media: 0 1px 2px rgba(19, 0, 113, 0.06), 0 2px 6px -2px rgba(19, 0, 113, 0.08),
+    0 18px 36px -18px rgba(19, 0, 113, 0.28);
+  --sombra-alta: 0 2px 4px rgba(19, 0, 113, 0.08), 0 28px 56px -24px rgba(19, 0, 113, 0.45);
+  --sombra-boton: 0 1px 2px rgba(19, 0, 113, 0.14);
+  --velo: rgba(19, 0, 113, 0.38); /* fondo detrás de la barra lateral abierta */
+  --brillo: rgba(255, 255, 255, 0.14); /* borde y relleno translúcido sobre bandas */
 }

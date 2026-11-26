@@ -33,9 +33,10 @@ trunk serve
 Abrir <http://127.0.0.1:3200>. Trunk recompila y recarga el navegador al guardar cambios en
 `src/`, `style/` o `index.html`.
 
-- `/` → login (cualquier dato sirve; entra directo al portal)
-- `/activar`, `/recuperar` → flujos de acceso
-- `/portal` → resumen; también se puede abrir directo, todavía no hay sesión
+- `/` → entrada a la demo (un clic, sin credenciales)
+- `/portal` → Inicio; también se puede abrir directo, todavía no hay sesión
+- `/portal/facturacion` → boletas con filtros
+- `/portal/pedidos`, `/portal/suscripcion`, `/portal/cuenta` → "en construcción"
 
 Para abrirlo desde otro equipo de la red: `trunk serve --address 0.0.0.0`.
 
@@ -55,23 +56,34 @@ Leptos-Front/
 ├── index.html            punto de entrada de Trunk (favicon, Tailwind, crate Rust)
 ├── Trunk.toml            puerto 3200, versión de Tailwind, proxy /api (comentado)
 ├── rust-toolchain.toml   fija Rust 1.97.1 + wasm32
-├── public/               favicon, se copia tal cual a dist/
+├── public/               favicon y fuentes (woff2 + licencias OFL), se copian tal cual a dist/
 ├── style/
-│   ├── main.css          Tailwind + @theme con los tokens (paleta por defecto borrada)
-│   └── tokens.css        colores de marca; único lugar con hex/rgba
+│   ├── main.css          Tailwind + @theme con los tokens, @font-face, botones y clases base
+│   └── tokens.css        colores (marca, neutros, estados); único lugar con hex/rgba
 └── src/
     ├── main.rs           monta la app
     ├── app.rs            rutas
-    ├── navegacion.rs     ítems del menú
+    ├── navegacion.rs     grupos y secciones del menú (lateral, inferior y miga)
     ├── demo.rs           datos falsos (lo que después vendrá de la API)
-    ├── componentes/      barra, íconos, piezas de UI reutilizables
-    └── paginas/          acceso, resumen, plan, autogestión, marco del portal
+    ├── componentes/      marco (barra lateral/superior/inferior), íconos, kit de UI
+    └── paginas/          acceso, inicio, facturación, secciones pendientes, marco del portal
 ```
 
 ## Convenciones
 
-- Colores solo vía tokens: `bg-surface`, `text-ink`, `bg-primary`… `bg-blue-500` no existe a
-  propósito. Para un color nuevo, agregarlo en `style/tokens.css` y mapearlo en `style/main.css`.
+- Colores solo vía tokens: `bg-fondo`, `bg-tarjeta`, `text-fuerte` (tinta), `text-debil`,
+  `border-borde`, `bg-marca`, `bg-tinta`… `bg-blue-500` no existe a propósito. Para un color nuevo, agregarlo en
+  `style/tokens.css` y mapearlo en `style/main.css`.
+- **Marca (`marca`) solo en interactivos principales**: botón primario y ítem/enlace activo.
+- Títulos con `.titulo` (Inter 400). Texto en Public Sans; rótulos con `.etq` (IBM Plex Mono).
+- Botones: `btn btn-1` (primario, uno por zona), `btn btn-2` (secundario), `btn btn-3`
+  (terciario); sobre bandas de color, `btn-inverso` y `btn-claro`; `btn-sm` para filas.
+- Bandas de marca: componente `Banda` (`Fondo::Profundo` / `Fondo::Medio`), texto en blanco.
+- Distribución en embudo: cada bloque más angosto y centrado que el anterior.
+- Tarjetas: `.tarjeta` (borde + sombra suave) y `.tarjeta-elevada` (más sombra, métricas y
+  listas); `.elevable` para las que se levantan al pasar el mouse. Rótulos en mono: `.etq`. Cifras alineadas: `.cifras`.
+- Estados: componente `Insignia` con `Tono::{Ok, Aviso, Error, Neutro}`; siempre texto + punto.
+- Listas con celdas combinadas (dato principal + secundario en una celda) en vez de tablas.
 - Identificadores en español (`paginas`, `componentes`, `Tarjeta`).
 - Todo dato de ejemplo va en `src/demo.rs`, nunca hardcodeado en una página.
 

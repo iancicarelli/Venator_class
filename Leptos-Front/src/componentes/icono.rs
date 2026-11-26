@@ -5,24 +5,21 @@ use leptos::prelude::*;
 #[derive(Clone, Copy)]
 pub enum Glifo {
     Inicio,
-    Medidor,
-    Ajustes,
+    Caja,
+    Estrella,
     Boleta,
-    Capas,
-    Barras,
-    Wifi,
-    Router,
     Usuario,
-    Candado,
-    Tele,
-    Ubicacion,
-    Info,
-    Check,
-    Descarga,
+    Ayuda,
+    Campana,
     Salir,
-    ChevronAbajo,
+    Descarga,
+    Tarjeta,
+    Check,
+    Camion,
     ChevronDerecha,
-    FlechaIzquierda,
+    Menu,
+    Cerrar,
+    Chispa,
 }
 
 impl Glifo {
@@ -31,46 +28,41 @@ impl Glifo {
             Glifo::Inicio => {
                 r#"<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M10 21v-6h4v6"/>"#
             }
-            Glifo::Medidor => {
-                r#"<path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1"/>"#
+            Glifo::Caja => {
+                r#"<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5"/><path d="M12 12v9"/>"#
             }
-            Glifo::Ajustes => {
-                r#"<path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h10"/><path d="M18 18h2"/><circle cx="16" cy="18" r="2"/>"#
+            Glifo::Estrella => {
+                r#"<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>"#
             }
             Glifo::Boleta => {
-                r#"<path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h6"/>"#
-            }
-            Glifo::Capas => r#"<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>"#,
-            Glifo::Barras => {
-                r#"<path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-8"/><path d="M2 20h20"/>"#
-            }
-            Glifo::Wifi => {
-                r#"<path d="M2 9a14.5 14.5 0 0 1 20 0"/><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M12 20h.01"/>"#
-            }
-            Glifo::Router => {
-                r#"<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01"/><path d="M11 16.5h.01"/><path d="M12 13V9"/><path d="M9 6.5a4.5 4.5 0 0 1 6 0"/>"#
+                r#"<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/>"#
             }
             Glifo::Usuario => r#"<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>"#,
-            Glifo::Candado => {
-                r#"<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>"#
+            Glifo::Ayuda => {
+                r#"<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17.2h.01"/>"#
             }
-            Glifo::Tele => r#"<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>"#,
-            Glifo::Ubicacion => {
-                r#"<path d="M12 21s7-6.1 7-11a7 7 0 0 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>"#
-            }
-            Glifo::Info => {
-                r#"<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>"#
-            }
-            Glifo::Check => r#"<path d="m5 12 5 5 9-10"/>"#,
-            Glifo::Descarga => {
-                r#"<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/>"#
+            Glifo::Campana => {
+                r#"<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>"#
             }
             Glifo::Salir => {
-                r#"<path d="M9 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>"#
+                r#"<path d="M15 4h4v16h-4"/><path d="m10 8-4 4 4 4"/><path d="M6 12h10"/>"#
             }
-            Glifo::ChevronAbajo => r#"<path d="m6 9 6 6 6-6"/>"#,
+            Glifo::Descarga => {
+                r#"<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>"#
+            }
+            Glifo::Tarjeta => {
+                r#"<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/>"#
+            }
+            Glifo::Check => r#"<path d="m5 12 5 5 9-10"/>"#,
+            Glifo::Camion => {
+                r#"<path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3.5V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>"#
+            }
             Glifo::ChevronDerecha => r#"<path d="m9 6 6 6-6 6"/>"#,
-            Glifo::FlechaIzquierda => r#"<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>"#,
+            Glifo::Menu => r#"<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/>"#,
+            Glifo::Cerrar => r#"<path d="M6 6l12 12"/><path d="M18 6 6 18"/>"#,
+            Glifo::Chispa => {
+                r#"<path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="m6 6 2.5 2.5"/><path d="m15.5 15.5 2.5 2.5"/><path d="m18 6-2.5 2.5"/><path d="M8.5 15.5 6 18"/>"#
+            }
         }
     }
 }

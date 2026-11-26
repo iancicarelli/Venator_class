@@ -1,88 +1,141 @@
 //! Datos de ejemplo. Todo lo que la interfaz muestra y que después vendrá de la API vive acá,
 //! para que sea evidente qué es falso y haya un solo lugar que reemplazar.
+//!
+//! Venator es una multitienda ficticia; la clienta, sus pedidos y sus boletas también.
 
-pub const NOMBRE: &str = "María Fernanda Soto";
-pub const NOMBRE_CORTO: &str = "María Fernanda";
-pub const INICIALES: &str = "MS";
-pub const RUT: &str = "12.345.678-5";
-pub const NUMERO_CLIENTE: &str = "104582";
-pub const EMAIL: &str = "m***@gmail.com";
-pub const TELEFONO: &str = "+56 9 •••• 4821";
-pub const DIRECCION: &str = "Los Aromos 245, Cabrero";
-pub const ACTUALIZADO: &str = "16 nov 2026, 09:30";
+use crate::componentes::ui::Tono;
 
-pub const PLAN_NOMBRE: &str = "Fibra 500";
-pub const PLAN_BAJADA: &str = "500 Mbps";
-pub const PLAN_SUBIDA: &str = "250 Mbps";
-pub const PLAN_PRECIO: &str = "$33.500";
-pub const PLAN_DESDE: &str = "14 mar 2024";
-pub const PLAN_INCLUYE: &[&str] = &[
-    "Fibra óptica hasta el hogar",
-    "Router WiFi en comodato",
-    "Navegación sin límite de datos",
-    "Soporte técnico local",
+pub const NOMBRE: &str = "Martina Fuentes";
+pub const NOMBRE_CORTO: &str = "Martina";
+pub const INICIALES: &str = "MF";
+
+// Suscripción
+pub const PLAN: &str = "Premium";
+pub const PLAN_PRECIO: &str = "$4.990";
+pub const PLAN_RENUEVA: &str = "12 dic 2026";
+pub const PLAN_BENEFICIOS: &[&str] = &[
+    "Despacho gratis sobre $19.990",
+    "5 % de descuento en tecnología",
+    "Devoluciones extendidas a 60 días",
+];
+pub const AHORRO_ANUAL: &str = "$86.400";
+pub const MEDIO_DE_PAGO: &str = "Visa •••• 4242";
+
+// Plan superior que se le ofrece (banner de Inicio)
+pub const PLAN_SIGUIENTE: &str = "Ultra";
+pub const PLAN_SIGUIENTE_PRECIO: &str = "$8.990";
+pub const PLAN_SIGUIENTE_GANCHO: &str = "10 % en todo y despacho en 24 horas";
+
+// Compras del año
+pub const COMPRADO_ANUAL: &str = "$1.284.640";
+pub const PEDIDOS_ANUALES: &str = "23 pedidos";
+
+pub struct PasoEnvio {
+    pub titulo: &'static str,
+    pub fecha: &'static str,
+    pub hecho: bool,
+}
+
+pub struct Pedido {
+    pub numero: &'static str,
+    pub fecha: &'static str,
+    pub resumen: &'static str,
+    pub total: &'static str,
+    pub estado: &'static str,
+    pub tono: Tono,
+}
+
+pub const EN_CAMINO_NUMERO: &str = "VN-2611-4821";
+pub const EN_CAMINO_LLEGA: &str = "jueves 28 nov";
+pub const EN_CAMINO_TOTAL: &str = "$612.970";
+pub const EN_CAMINO_PRODUCTOS: &[&str] = &["Smart TV 55\" 4K", "Barra de sonido 2.1", "Soporte de pared"];
+pub const EN_CAMINO_PASOS: &[PasoEnvio] = &[
+    PasoEnvio { titulo: "Confirmado", fecha: "22 nov · 10:14", hecho: true },
+    PasoEnvio { titulo: "Preparado", fecha: "24 nov · 08:40", hecho: true },
+    PasoEnvio { titulo: "En camino", fecha: "26 nov · 07:55", hecho: true },
+    PasoEnvio { titulo: "Entregado", fecha: "Estimado 28 nov", hecho: false },
 ];
 
-pub const PROXIMO_PAGO_MONTO: &str = "$53.300";
-pub const PROXIMO_PAGO_VENCE: &str = "5 dic 2026";
+pub const PEDIDOS_RECIENTES: &[Pedido] = &[
+    Pedido {
+        numero: "VN-2610-3377",
+        fecha: "18 oct 2026",
+        resumen: "Zapatillas trail",
+        total: "$59.990",
+        estado: "Entregado",
+        tono: Tono::Ok,
+    },
+    Pedido {
+        numero: "VN-2609-1190",
+        fecha: "02 sep 2026",
+        resumen: "Juego de sábanas 2 plazas",
+        total: "$34.990",
+        estado: "Entregado",
+        tono: Tono::Ok,
+    },
+    Pedido {
+        numero: "VN-2608-0912",
+        fecha: "11 ago 2026",
+        resumen: "Freidora de aire 5 L",
+        total: "$79.990",
+        estado: "Devuelto",
+        tono: Tono::Neutro,
+    },
+];
 
-pub const WIFI_RED: &str = "Hogar_Soto";
-pub const ROUTER_MODELO: &str = "ZTE F670L";
-pub const ROUTER_ENCENDIDO: &str = "12 días, 4 horas";
+// Facturación
+pub const POR_PAGAR: &str = "$4.990";
+pub const POR_PAGAR_CUANDO: &str = "Se cobra el 12 dic";
+pub const TOTAL_BOLETAS: usize = 26;
 
 pub struct Boleta {
-    pub periodo: &'static str,
+    pub concepto: &'static str,
     pub folio: &'static str,
     pub emision: &'static str,
     pub monto: &'static str,
-    pub pagada: bool,
+    pub estado: &'static str,
+    pub tono: Tono,
 }
 
 pub const BOLETAS: &[Boleta] = &[
-    Boleta { periodo: "Noviembre 2026", folio: "184213", emision: "20 nov 2026", monto: "$53.300", pagada: false },
-    Boleta { periodo: "Octubre 2026", folio: "181977", emision: "20 oct 2026", monto: "$53.300", pagada: true },
-    Boleta { periodo: "Septiembre 2026", folio: "179640", emision: "21 sep 2026", monto: "$53.300", pagada: true },
-    Boleta { periodo: "Agosto 2026", folio: "177318", emision: "20 ago 2026", monto: "$53.300", pagada: true },
-    Boleta { periodo: "Julio 2026", folio: "175002", emision: "20 jul 2026", monto: "$33.500", pagada: true },
-];
-
-pub struct Servicio {
-    pub nombre: &'static str,
-    pub detalle: &'static str,
-    pub precio: &'static str,
-    pub desde: &'static str,
-    pub es_tv: bool,
-}
-
-pub const SERVICIOS: &[Servicio] = &[
-    Servicio {
-        nombre: "Internet Fibra 500",
-        detalle: "500 Mbps de bajada · 250 Mbps de subida",
-        precio: "$33.500",
-        desde: "14 mar 2024",
-        es_tv: false,
+    Boleta {
+        concepto: "Pedido VN-2611-4821 · Smart TV y 2 más",
+        folio: "184213",
+        emision: "22 nov 2026",
+        monto: "$612.970",
+        estado: "Pagada",
+        tono: Tono::Ok,
     },
-    Servicio {
-        nombre: "Televisión",
-        detalle: "Más de 110 canales",
-        precio: "$19.800",
-        desde: "2 jul 2026",
-        es_tv: true,
+    Boleta {
+        concepto: "Suscripción Premium · diciembre",
+        folio: "Por emitir",
+        emision: "12 dic 2026",
+        monto: "$4.990",
+        estado: "Se cobra en 16 días",
+        tono: Tono::Aviso,
     },
-];
-
-pub struct MesConsumo {
-    pub mes: &'static str,
-    pub gigas: u32,
-}
-
-pub const CONSUMO_BAJADA: &str = "412 GB";
-pub const CONSUMO_SUBIDA: &str = "38 GB";
-pub const CONSUMO_MESES: &[MesConsumo] = &[
-    MesConsumo { mes: "Noviembre", gigas: 412 },
-    MesConsumo { mes: "Octubre", gigas: 587 },
-    MesConsumo { mes: "Septiembre", gigas: 498 },
-    MesConsumo { mes: "Agosto", gigas: 630 },
-    MesConsumo { mes: "Julio", gigas: 544 },
-    MesConsumo { mes: "Junio", gigas: 471 },
+    Boleta {
+        concepto: "Suscripción Premium · noviembre",
+        folio: "183960",
+        emision: "12 nov 2026",
+        monto: "$4.990",
+        estado: "Pagada",
+        tono: Tono::Ok,
+    },
+    Boleta {
+        concepto: "Pedido VN-2610-3377 · Zapatillas trail",
+        folio: "181977",
+        emision: "18 oct 2026",
+        monto: "$59.990",
+        estado: "Pagada",
+        tono: Tono::Ok,
+    },
+    Boleta {
+        concepto: "Suscripción Premium · agosto",
+        folio: "177318",
+        emision: "12 ago 2026",
+        monto: "$4.990",
+        estado: "Cobro rechazado",
+        tono: Tono::Error,
+    },
 ];

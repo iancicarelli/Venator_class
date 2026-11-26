@@ -1,5 +1,5 @@
 pub mod acceso;
-pub mod autogestion;
-pub mod plan;
+pub mod facturacion;
+pub mod inicio;
 pub mod portal;
-pub mod resumen;
+pub mod secciones;

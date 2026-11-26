@@ -4,103 +4,183 @@
 /* Tailwind lee las clases directamente de los .rs. */
 @source "../src";
 
+/* Fuentes alojadas en el propio sitio (licencia OFL, ver public/fonts/OFL-*.txt). Solo el
+   subconjunto latino, que incluye tildes, ñ y signos de apertura. Mismas familias que
+   blankinside.co.uk: Inter (títulos), Public Sans (texto), IBM Plex Mono (rótulos). */
+@font-face {
+  font-family: "Inter";
+  src: url("/public/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Public Sans";
+  src: url("/public/fonts/public-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/public/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/public/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/public/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
 /* Los colores de Tailwind SON los tokens: se borra la paleta por defecto para que no se pueda
-   escribir `bg-blue-500` y salirse de la marca. */
+   escribir `bg-blue-500` y salirse del sistema. */
 @theme inline {
   --color-*: initial;
-  --color-bg: var(--bg);
-  --color-bg-soft: var(--bg-soft);
-  --color-surface: var(--surface);
-  --color-raised: var(--surface-raised);
-  --color-primary: var(--primary);
-  --color-on-primary: var(--on-primary);
-  --color-secondary: var(--secondary);
-  --color-ink: var(--text);
-  --color-muted: var(--muted-strong);
-  --color-line: var(--border);
-  --color-track: var(--track);
-  --color-danger: var(--danger);
-  --color-success: var(--success);
-  --color-accent: var(--brand-accent);
+  --color-tinta: var(--tinta);
+  --color-marca: var(--marca);
+  --color-marca-hover: var(--marca-hover);
+  --color-marca-tinte: var(--marca-tinte);
+  --color-lavanda: var(--lavanda);
+  --color-lavanda-clara: var(--lavanda-clara);
+  --color-rosa: var(--rosa);
+  --color-velo: var(--velo);
+  --color-brillo: var(--brillo);
 
-  --shadow-card: var(--shadow);
-  --shadow-cta: var(--shadow-primary);
+  --color-blanco: var(--n-0);
+  --color-n-50: var(--n-50);
+  --color-n-100: var(--n-100);
+  --color-n-300: var(--n-300);
+  --color-n-500: var(--n-500);
 
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-fondo: var(--fondo);
+  --color-tarjeta: var(--tarjeta);
+  --color-borde: var(--borde);
+  --color-divisor: var(--divisor);
+  --color-fuerte: var(--texto-fuerte);
+  --color-debil: var(--texto-debil);
+  --color-tenue: var(--texto-tenue);
+
+  --color-ok: var(--ok);
+  --color-ok-fondo: var(--ok-fondo);
+  --color-ok-punto: var(--ok-punto);
+  --color-aviso: var(--aviso);
+  --color-aviso-fondo: var(--aviso-fondo);
+  --color-aviso-punto: var(--aviso-punto);
+  --color-error: var(--error);
+  --color-error-fondo: var(--error-fondo);
+  --color-error-punto: var(--error-punto);
+
+  --shadow-suave: var(--sombra-suave);
+  --shadow-media: var(--sombra-media);
+  --shadow-alta: var(--sombra-alta);
+  --shadow-boton: var(--sombra-boton);
+
+  --font-sans: "Public Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-titulo: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 @layer base {
+  html {
+    color-scheme: light;
+  }
+
   body {
     min-height: 100dvh;
-    background-color: var(--bg);
-    color: var(--text);
+    background-color: var(--fondo);
+    color: var(--texto-fuerte);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Fondo provisorio (se reemplaza en el rediseño): rampa, focos fríos y un patrón de líneas.
-     Va fijo al viewport (pseudo-elemento y no `background-attachment`, que iOS ignora). */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -2;
-    background-image:
-      repeating-linear-gradient(
-        74deg,
-        transparent 0 9rem,
-        var(--pattern-line) 9rem 9.07rem,
-        transparent 9.07rem 21rem
-      ),
-      repeating-linear-gradient(
-        68deg,
-        transparent 0 13rem,
-        var(--grid-line) 13rem 13.06rem,
-        transparent 13.06rem 27rem
-      ),
-      radial-gradient(70rem 45rem at 12% -5%, var(--ambient-cool), transparent 62%),
-      radial-gradient(60rem 45rem at 50% 108%, var(--ambient-cool), transparent 62%),
-      linear-gradient(180deg, var(--bg) 0%, var(--bg-soft) 100%);
-    pointer-events: none;
-  }
-
-  /* Viñeta: encierra la composición y deja el centro, donde va el contenido, como iluminado. */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background-image: radial-gradient(
-      120% 100% at 50% 45%,
-      transparent 45%,
-      var(--ambient-deep) 100%
-    );
-    pointer-events: none;
-  }
-
   :focus-visible {
-    outline: 2px solid var(--secondary);
-    outline-offset: 3px;
-    border-radius: 0.5rem;
+    outline: 2px solid var(--lavanda);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
   }
 }
 
-/* Botones: clase y no componente porque se aplican igual a <a> y a <button>. */
+/* Piezas que se aplican igual a <a> y a <button>, o que se repiten en muchos lugares: clases y no
+   componentes. */
 @layer components {
+  /* Títulos: Inter regular con un poco de aire entre letras, como Blank Inside. */
+  .titulo {
+    @apply font-titulo font-normal tracking-[0.01em] text-balance;
+  }
+
+  /* Jerarquía de botones: un solo primario por zona. */
   .btn {
-    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border
-      border-transparent px-4 py-2.5 text-sm font-semibold whitespace-nowrap no-underline
-      transition duration-200;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border
+      border-transparent px-[18px] py-[9px] text-sm font-semibold whitespace-nowrap no-underline
+      transition duration-150;
   }
-
-  .btn-primary {
-    @apply bg-primary text-on-primary shadow-cta hover:brightness-110;
+  .btn-1 {
+    @apply bg-marca text-blanco shadow-boton hover:bg-marca-hover;
   }
-
-  .btn-ghost {
-    @apply border-line text-ink hover:border-secondary hover:bg-surface;
+  .btn-2 {
+    @apply border-n-300 bg-tarjeta text-fuerte hover:border-marca hover:text-marca;
   }
-
+  .btn-3 {
+    @apply bg-transparent px-2.5 text-fuerte hover:bg-n-50;
+  }
+  /* Sobre bandas de color: primario invertido (blanco) y secundario translúcido. */
+  .btn-inverso {
+    @apply bg-blanco text-tinta shadow-boton hover:-translate-y-px hover:shadow-media;
+  }
+  .btn-claro {
+    @apply border-brillo bg-brillo text-blanco hover:border-blanco;
+  }
+  .btn-sm {
+    @apply px-3.5 py-1.5 text-[13px];
+  }
+  .btn-sm.btn-3 {
+    @apply px-2;
+  }
   .btn-block {
     @apply w-full;
+  }
+
+  /* Etiqueta en mono: rótulos de tarjetas y grupos del menú. */
+  .etq {
+    @apply font-mono text-[11.5px] font-medium tracking-[0.16em] text-debil uppercase;
+  }
+
+  /* Aviso permanente de que todo es de mentira. */
+  .chip-demo {
+    @apply rounded-full border border-dashed border-n-300 px-2.5 py-1 font-mono text-[10.5px]
+      font-medium tracking-[0.14em] whitespace-nowrap text-debil uppercase;
+  }
+
+  /* Tarjeta de contenido informativo: borde sutil + sombra suave. */
+  .tarjeta {
+    @apply rounded-2xl border border-borde bg-tarjeta shadow-suave;
+  }
+  /* Tarjeta de métrica o lista: más elevada. */
+  .tarjeta-elevada {
+    @apply rounded-2xl border border-divisor bg-tarjeta shadow-media;
+  }
+  /* Tarjetas que se pueden tocar: se levantan al pasar el mouse. */
+  .elevable {
+    @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-alta;
+  }
+
+  .cifras {
+    font-variant-numeric: tabular-nums;
   }
 }

@@ -1,3 +1,3 @@
-pub mod barra;
+pub mod marco;
 pub mod icono;
 pub mod ui;

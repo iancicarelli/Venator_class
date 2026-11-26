@@ -1,85 +1,46 @@
-//! El mapa del portal. La barra superior, la barra inferior del celular y las páginas índice de
-//! cada sección se arman con estos mismos datos: agregar una opción es agregar una línea acá (y
-//! su ruta en `app.rs`).
+//! El mapa del portal. La barra lateral y la miga de la barra superior se arman con estos mismos
+//! datos: agregar una sección es agregar una línea acá (y su
+//! ruta en `app.rs`).
 
 use crate::componentes::icono::Glifo;
-
-pub struct Enlace {
-    pub titulo: &'static str,
-    pub detalle: &'static str,
-    pub ruta: &'static str,
-    pub glifo: Glifo,
-}
 
 pub struct Seccion {
     pub titulo: &'static str,
     pub ruta: &'static str,
     pub glifo: Glifo,
-    pub enlaces: &'static [Enlace],
 }
 
-pub const RUTA_RESUMEN: &str = "/portal";
+pub struct Grupo {
+    pub titulo: &'static str,
+    pub secciones: &'static [Seccion],
+}
 
-pub static PLAN: Seccion = Seccion {
-    titulo: "Plan",
-    ruta: "/portal/plan",
-    glifo: Glifo::Medidor,
-    enlaces: &[
-        Enlace {
-            titulo: "Boletas y facturas",
-            detalle: "Revisa y descarga tus documentos",
-            ruta: "/portal/plan/boletas",
-            glifo: Glifo::Boleta,
-        },
-        Enlace {
-            titulo: "Servicios",
-            detalle: "Lo que tienes contratado",
-            ruta: "/portal/plan/servicios",
-            glifo: Glifo::Capas,
-        },
-        Enlace {
-            titulo: "Plan actual",
-            detalle: "Velocidad, precio y condiciones",
-            ruta: "/portal/plan/actual",
-            glifo: Glifo::Medidor,
-        },
-        Enlace {
-            titulo: "Consumo",
-            detalle: "Cuánto has navegado cada mes",
-            ruta: "/portal/plan/consumo",
-            glifo: Glifo::Barras,
-        },
-    ],
-};
+pub const RUTA_INICIO: &str = "/portal";
 
-pub static AUTOGESTION: Seccion = Seccion {
-    titulo: "Autogestión",
-    ruta: "/portal/autogestion",
-    glifo: Glifo::Ajustes,
-    enlaces: &[
-        Enlace {
-            titulo: "Mi WiFi",
-            detalle: "Cambia el nombre y la clave de tu red",
-            ruta: "/portal/autogestion/wifi",
-            glifo: Glifo::Wifi,
-        },
-        Enlace {
-            titulo: "Reiniciar router",
-            detalle: "Soluciona problemas de conexión",
-            ruta: "/portal/autogestion/router",
-            glifo: Glifo::Router,
-        },
-        Enlace {
-            titulo: "Mis datos",
-            detalle: "Tu información de contacto",
-            ruta: "/portal/autogestion/datos",
-            glifo: Glifo::Usuario,
-        },
-        Enlace {
-            titulo: "Clave del portal",
-            detalle: "Cambia la clave con la que ingresas",
-            ruta: "/portal/autogestion/clave",
-            glifo: Glifo::Candado,
-        },
-    ],
-};
+pub static GRUPOS: &[Grupo] = &[
+    Grupo {
+        titulo: "Mi compra",
+        secciones: &[
+            Seccion { titulo: "Inicio", ruta: RUTA_INICIO, glifo: Glifo::Inicio },
+            Seccion { titulo: "Pedidos", ruta: "/portal/pedidos", glifo: Glifo::Caja },
+            Seccion { titulo: "Suscripción", ruta: "/portal/suscripcion", glifo: Glifo::Estrella },
+            Seccion { titulo: "Facturación", ruta: "/portal/facturacion", glifo: Glifo::Boleta },
+        ],
+    },
+    Grupo {
+        titulo: "Cuenta",
+        secciones: &[Seccion { titulo: "Mi cuenta", ruta: "/portal/cuenta", glifo: Glifo::Usuario }],
+    },
+];
+
+/// Grupo y sección de una ruta, para la miga de la barra superior. Gana la ruta más larga que
+/// coincida, así `/portal/pedidos/123` cae en Pedidos y no en Inicio.
+pub fn ubicar(ruta: &str) -> Option<(&'static Grupo, &'static Seccion)> {
+    GRUPOS
+        .iter()
+        .flat_map(|grupo| grupo.secciones.iter().map(move |seccion| (grupo, seccion)))
+        .filter(|(_, seccion)| {
+            ruta == seccion.ruta || ruta.starts_with(&format!("{}/", seccion.ruta))
+        })
+        .max_by_key(|(_, seccion)| seccion.ruta.len())
+}

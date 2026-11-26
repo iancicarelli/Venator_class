@@ -1,175 +1,175 @@
-//! Mini kit del portal: las piezas que se repiten en más de una pantalla.
+//! Mini kit del portal: las piezas que se repiten en más de una pantalla. Las que se aplican igual
+//! a `<a>` y `<button>` (botones, `.etq`, `.tarjeta`) son clases en `style/main.css`.
 
 use leptos::prelude::*;
 use leptos_router::components::A;
 
 use crate::componentes::icono::{Glifo, Icono};
-use crate::navegacion::{Enlace, Seccion};
+use crate::navegacion::RUTA_INICIO;
 
-/// Marca provisoria (se reemplaza en el rediseño): monograma + nombre.
+/// Monograma + nombre de la tienda. `claro` es para usarla sobre una banda de color.
 #[component]
-pub fn Marca() -> impl IntoView {
+pub fn Marca(#[prop(optional)] claro: bool) -> impl IntoView {
+    let (caja, texto) = if claro {
+        ("bg-blanco text-tinta", "text-blanco")
+    } else {
+        ("bg-tinta text-blanco", "text-fuerte")
+    };
     view! {
-        <span class="flex items-center gap-2.5">
+        <span class=format!("flex items-center gap-2.5 {texto}")>
             <span
                 aria-hidden="true"
-                class="grid h-9 w-9 place-items-center rounded-xl bg-primary text-lg font-bold text-on-primary"
+                class=format!("grid size-7 place-items-center rounded-lg text-[15px] font-bold {caja}")
             >
                 "V"
             </span>
-            <span class="text-lg font-bold tracking-tight">
-                "Vena" <span class="text-accent">"tor"</span>
-            </span>
+            <span class="font-titulo text-[19px] font-semibold tracking-[-0.01em]">"venator"</span>
         </span>
     }
 }
 
-/// Superficie base de todo el portal.
+/// Tono de un estado. Cada uno lleva texto + punto: el color refuerza, nunca reemplaza al texto.
+#[derive(Clone, Copy)]
+pub enum Tono {
+    Ok,
+    Aviso,
+    Error,
+    Neutro,
+}
+
 #[component]
-pub fn Tarjeta(#[prop(optional)] class: &'static str, children: Children) -> impl IntoView {
+pub fn Insignia(texto: &'static str, tono: Tono) -> impl IntoView {
+    let (color, punto) = match tono {
+        Tono::Ok => ("bg-ok-fondo text-ok", "bg-ok-punto"),
+        Tono::Aviso => ("bg-aviso-fondo text-aviso", "bg-aviso-punto"),
+        Tono::Error => ("bg-error-fondo text-error", "bg-error-punto"),
+        Tono::Neutro => ("bg-n-50 text-debil", "bg-n-500"),
+    };
     view! {
-        <section class=format!("rounded-2xl border border-line bg-raised p-5 sm:p-6 {class}")>
+        <span class=format!(
+            "inline-flex items-center gap-1.5 justify-self-start rounded-full py-0.5 pr-2.5 pl-2 text-xs font-semibold whitespace-nowrap {color}",
+        )>
+            <span class=format!("size-[7px] rounded-full {punto}") aria-hidden="true"></span>
+            {texto}
+        </span>
+    }
+}
+
+/// Título de página con su bajada y, a la derecha, las acciones de la página (si hay).
+#[component]
+pub fn Encabezado(
+    titulo: &'static str,
+    detalle: &'static str,
+    #[prop(optional)] children: Option<Children>,
+) -> impl IntoView {
+    view! {
+        <header class="flex flex-wrap items-end justify-between gap-4">
+            <div class="min-w-0">
+                <h1 class="titulo text-[34px] leading-tight">{titulo}</h1>
+                <p class="mt-1 text-[15px] text-debil">{detalle}</p>
+            </div>
+            {children.map(|acciones| view! { <div class="flex flex-wrap gap-2">{acciones()}</div> })}
+        </header>
+    }
+}
+
+/// Tarjeta de métrica: rótulo, cifra grande y una línea de contexto.
+#[component]
+pub fn Metrica(etiqueta: &'static str, valor: &'static str, children: Children) -> impl IntoView {
+    view! {
+        <div class="tarjeta-elevada grid content-start gap-2 px-5 py-5">
+            <span class="etq">{etiqueta}</span>
+            <b class="titulo cifras text-[32px] leading-none">{valor}</b>
+            <div class="flex flex-wrap items-center gap-2 text-[13px] text-debil">{children()}</div>
+        </div>
+    }
+}
+
+#[derive(Clone, Copy)]
+pub enum Fondo {
+    /// Azul profundo (tinta): banners principales.
+    Profundo,
+    /// Azul medio (marca): banners secundarios y promociones.
+    Medio,
+}
+
+/// Banda de color de marca con formas decorativas detrás del contenido. Es lo único "ruidoso"
+/// de cada pantalla: el resto queda en neutros. El texto encima va siempre en blanco.
+#[component]
+pub fn Banda(fondo: Fondo, #[prop(optional)] class: &'static str, children: Children) -> impl IntoView {
+    let (base, forma_a, forma_b) = match fondo {
+        Fondo::Profundo => ("bg-tinta", "bg-marca", "bg-lavanda"),
+        Fondo::Medio => ("bg-marca", "bg-tinta", "bg-lavanda"),
+    };
+    view! {
+        <section class=format!(
+            "relative isolate overflow-hidden rounded-3xl text-blanco shadow-alta {base} {class}",
+        )>
+            // Decoración: dos círculos grandes y un anillo, recortados por el borde de la banda.
+            <span
+                aria-hidden="true"
+                class=format!(
+                    "pointer-events-none absolute -top-24 -right-16 -z-10 size-72 rounded-full opacity-90 {forma_a}",
+                )
+            ></span>
+            <span
+                aria-hidden="true"
+                class=format!(
+                    "pointer-events-none absolute -right-6 -bottom-28 -z-10 size-56 rounded-full opacity-60 {forma_b}",
+                )
+            ></span>
+            <span
+                aria-hidden="true"
+                class="pointer-events-none absolute top-10 right-52 -z-10 hidden size-24 rounded-full border-[10px] border-brillo md:block"
+            ></span>
             {children()}
         </section>
     }
 }
 
-/// Título de página. En las páginas internas de una sección muestra el enlace de vuelta a su
-/// índice, que es la única forma de subir un nivel desde el celular (ahí no hay menú desplegable).
+/// Sección que se construye en la etapa de funcionalidades. Dice qué va a tener, para que quien
+/// recorra la demo no piense que algo se rompió.
 #[component]
-pub fn Encabezado(
+pub fn Proximamente(
     titulo: &'static str,
     detalle: &'static str,
-    #[prop(optional)] volver: Option<&'static Seccion>,
+    glifo: Glifo,
+    incluye: &'static [&'static str],
 ) -> impl IntoView {
     view! {
-        <header class="mb-6">
-            {volver
-                .map(|seccion| {
-                    view! {
-                        <A
-                            href=seccion.ruta
-                            attr:class="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-secondary no-underline hover:underline"
-                        >
-                            <Icono glifo=Glifo::FlechaIzquierda class="size-4"/>
-                            {seccion.titulo}
-                        </A>
-                    }
-                })}
-            <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{titulo}</h1>
-            <p class="mt-1 text-muted">{detalle}</p>
-        </header>
-    }
-}
-
-#[derive(Clone, Copy)]
-pub enum Tono {
-    Exito,
-    Aviso,
-}
-
-/// Estado corto (Activo, Pagada, Pendiente). El texto dice el estado: el color solo lo refuerza.
-#[component]
-pub fn Etiqueta(texto: &'static str, tono: Tono) -> impl IntoView {
-    let color = match tono {
-        Tono::Exito => "bg-success/15 text-success",
-        Tono::Aviso => "bg-primary/15 text-primary",
-    };
-    view! {
-        <span class=format!(
-            "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {color}",
-        )>{texto}</span>
-    }
-}
-
-/// Par etiqueta / valor para fichas de datos. Va dentro de un `<dl>`.
-#[component]
-pub fn Dato(etiqueta: &'static str, valor: &'static str) -> impl IntoView {
-    view! {
-        <div>
-            <dt class="text-xs font-semibold tracking-wide text-muted uppercase">{etiqueta}</dt>
-            <dd class="mt-0.5 font-medium">{valor}</dd>
-        </div>
-    }
-}
-
-/// Nota informativa dentro de una página.
-#[component]
-pub fn Aviso(children: Children) -> impl IntoView {
-    view! {
-        <div class="flex gap-3 rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-            <Icono glifo=Glifo::Info class="mt-0.5 size-4 text-secondary"/>
-            <p>{children()}</p>
-        </div>
-    }
-}
-
-/// Campo de formulario: etiqueta, control y ayuda. El control va en `--surface` dentro de una
-/// tarjeta `--surface-raised`, así se lee hundido.
-#[component]
-pub fn Campo(
-    id: &'static str,
-    etiqueta: &'static str,
-    #[prop(default = "text")] tipo: &'static str,
-    #[prop(optional)] placeholder: &'static str,
-    #[prop(optional)] valor: &'static str,
-    #[prop(optional)] ayuda: &'static str,
-    #[prop(default = "off")] autocompletar: &'static str,
-) -> impl IntoView {
-    view! {
-        <div class="flex flex-col gap-1.5">
-            <label for=id class="text-sm font-semibold">
-                {etiqueta}
-            </label>
-            <input
-                id=id
-                name=id
-                type=tipo
-                placeholder=placeholder
-                value=valor
-                autocomplete=autocompletar
-                class="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-muted hover:border-secondary"
-            />
-            {(!ayuda.is_empty()).then(|| view! { <p class="text-xs text-muted">{ayuda}</p> })}
-        </div>
-    }
-}
-
-/// Opción de una página índice: toda la tarjeta es el enlace.
-#[component]
-pub fn TarjetaEnlace(enlace: &'static Enlace) -> impl IntoView {
-    view! {
-        <A
-            href=enlace.ruta
-            attr:class="group flex items-center gap-4 rounded-2xl border border-line bg-raised p-5 no-underline transition duration-200 hover:border-secondary"
-        >
-            <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary/15 text-secondary">
-                <Icono glifo=enlace.glifo/>
-            </span>
-            <span class="min-w-0 flex-1">
-                <span class="block font-semibold">{enlace.titulo}</span>
-                <span class="block text-sm text-muted">{enlace.detalle}</span>
-            </span>
-            <Icono
-                glifo=Glifo::ChevronDerecha
-                class="size-5 text-muted transition duration-200 group-hover:translate-x-0.5 group-hover:text-secondary"
-            />
-        </A>
-    }
-}
-
-/// Página índice de una sección: es a donde lleva el ítem de la barra, y en el celular reemplaza
-/// al menú desplegable.
-#[component]
-pub fn IndiceSeccion(seccion: &'static Seccion, detalle: &'static str) -> impl IntoView {
-    view! {
-        <Encabezado titulo=seccion.titulo detalle=detalle/>
-        <div class="grid gap-4 sm:grid-cols-2">
-            {seccion
-                .enlaces
-                .iter()
-                .map(|enlace| view! { <TarjetaEnlace enlace=enlace/> })
-                .collect_view()}
+        <div class="grid gap-6">
+            <Encabezado titulo=titulo detalle=detalle/>
+            <Banda fondo=Fondo::Profundo class="px-6 py-8 sm:px-10 sm:py-10">
+                <div class="grid max-w-xl gap-3">
+                    <span class="font-mono text-[11.5px] tracking-[0.16em] text-lavanda-clara uppercase">
+                        "En construcción"
+                    </span>
+                    <h2 class="titulo text-[28px] leading-tight">"Esta sección llega en la próxima etapa"</h2>
+                    <p class="text-[15px] text-lavanda-clara">"El diseño ya está listo; falta conectarla."</p>
+                </div>
+            </Banda>
+            <section class="tarjeta mx-auto grid w-full max-w-2xl justify-items-start gap-4 p-6 sm:p-8">
+                <span class="grid size-11 place-items-center rounded-xl bg-marca-tinte text-marca">
+                    <Icono glifo=glifo/>
+                </span>
+                <h3 class="text-lg font-semibold">"Lo que vas a poder hacer"</h3>
+                <ul class="grid gap-2 text-[15px]">
+                    {incluye
+                        .iter()
+                        .map(|item| {
+                            view! {
+                                <li class="flex items-start gap-2.5">
+                                    <Icono glifo=Glifo::Check class="mt-0.5 size-4 text-ok"/>
+                                    {*item}
+                                </li>
+                            }
+                        })
+                        .collect_view()}
+                </ul>
+                <A href=RUTA_INICIO attr:class="btn btn-2 btn-sm">
+                    "Volver al inicio"
+                </A>
+            </section>
         </div>
     }
 }
