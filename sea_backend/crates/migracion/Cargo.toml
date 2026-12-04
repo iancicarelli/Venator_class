@@ -8,6 +8,7 @@ publish.workspace = true
 [lib]
 path = "src/lib.rs"
 
+# CLI: `cargo run -p migracion -- <subir|reiniciar|estado>`.
 [[bin]]
 name = "migracion"
 path = "src/main.rs"
@@ -15,3 +16,11 @@ path = "src/main.rs"
 [dependencies]
 sea-orm-migration = { workspace = true }
 tokio             = { workspace = true }
+dotenvy           = { workspace = true }
+anyhow            = { workspace = true }
+tracing           = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[dev-dependencies]
+tokio   = { workspace = true }
+dotenvy = { workspace = true }

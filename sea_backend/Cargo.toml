@@ -9,7 +9,8 @@ members = [
     "crates/app",
     "crates/migracion",
     "crates/dominio/clientes",
-    "crates/dominio/contratos",
+    "crates/dominio/pedidos",
+    "crates/dominio/suscripciones",
     "crates/dominio/pagos",
     "crates/dominio/cuentas",
     "crates/canales/portal_api",
@@ -26,10 +27,9 @@ publish = false
 # Verificadas juntas el 2026-11-23 (`cargo check` + `cargo tree -d`): una sola versión de sqlx,
 # axum-core y tower-service en el árbol. Al subir una, subir en bloque y volver a verificar.
 [workspace.dependencies]
-# Base de datos. El driver (feature `sqlx-postgres` / `sqlx-sqlite`) se agrega al cerrar la
-# decisión A2 de PROYECTO.md.
-sea-orm           = { version = "2.0.4", default-features = false, features = ["macros", "with-chrono", "with-json"] }
-sea-orm-migration = { version = "2.0.4", default-features = false }
+# Base de datos: PostgreSQL 16 (PROYECTO.md, A2).
+sea-orm           = { version = "2.0.4", default-features = false, features = ["macros", "with-chrono", "with-json", "sqlx-postgres", "runtime-tokio-rustls"] }
+sea-orm-migration = { version = "2.0.4", default-features = false, features = ["sqlx-postgres", "runtime-tokio-rustls"] }
 
 # Servidor HTTP
 tokio      = { version = "1.54.1", features = ["full"] }
@@ -45,14 +45,15 @@ chrono             = { version = "0.4.45", features = ["serde"] }
 thiserror          = "2.0.21"
 anyhow             = "1.0.105"
 tracing            = "0.1.44"
-tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
 dotenvy            = "0.15.7"
 rand               = "0.10.4"    # ids de sesión demo
 base64             = "0.22.1"    # id de sesión en la cookie
 
 # Crates internos (path) para no repetir rutas relativas.
-clientes   = { path = "crates/dominio/clientes" }
-contratos  = { path = "crates/dominio/contratos" }
+clientes      = { path = "crates/dominio/clientes" }
+pedidos       = { path = "crates/dominio/pedidos" }
+suscripciones = { path = "crates/dominio/suscripciones" }
 pagos      = { path = "crates/dominio/pagos" }
 cuentas    = { path = "crates/dominio/cuentas" }
 portal_api = { path = "crates/canales/portal_api" }

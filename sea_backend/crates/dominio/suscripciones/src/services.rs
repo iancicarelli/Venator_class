@@ -1,1 +1,1 @@
-//! Escrituras del dominio `contratos`. Por definir.
+//! Escrituras del dominio `suscripciones`. Por definir.

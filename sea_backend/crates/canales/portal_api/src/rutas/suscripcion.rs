@@ -1,1 +1,1 @@
-//! Servicios contratados por el cliente de la sesión. Por definir.
+//! Suscripción: planes y plan del cliente de la sesión. F3 (lectura) / F5 (cambiar, cancelar).

@@ -1,1 +1,1 @@
-//! Ficha y direcciones del cliente de la sesión. Por definir.
+//! Mi cuenta: ficha, direcciones y preferencias del cliente de la sesión. F3 (lectura) / F5 (escritura).

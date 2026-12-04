@@ -1,8 +1,8 @@
-//! Módulo de dominio `pagos`: boletas y pagos del cliente.
+//! Módulo de dominio `pagos`: boletas, métodos de pago enmascarados y cobros simulados.
 //!
 //! Frontera pública = `selectors` (lecturas) + `services` (escrituras) + `tipos` + `error`.
 //! Las entidades SeaORM serán `pub(crate)` en un módulo `entidades`: ningún otro crate consulta
-//! estas tablas directo. El modelo de datos se define en el plan de trabajo.
+//! estas tablas directo. El esquema vive en el crate `migracion`.
 
 pub mod error;
 pub mod selectors;

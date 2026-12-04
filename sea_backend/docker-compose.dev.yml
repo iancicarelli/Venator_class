@@ -1,0 +1,28 @@
+# Solo para DESARROLLO LOCAL: levanta PostgreSQL 16 para el backend.
+# No es la configuración de la VPS (eso es F8, en deploy/).
+#
+#   docker compose -f docker-compose.dev.yml up -d
+#
+# Escucha solo en 127.0.0.1:5434 (5432 y 5433 suelen estar ocupados). Credenciales de desarrollo,
+# sin valor fuera de esta máquina.
+name: venator-dev
+
+services:
+  bd:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: venator
+      POSTGRES_PASSWORD: venator
+      POSTGRES_DB: venator
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - bd:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U venator -d venator"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  bd:

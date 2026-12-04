@@ -1,1 +1,1 @@
-//! Extractor de la sesión demo (cookie `HttpOnly` + `Secure` + `SameSite=Lax`). Por definir.
+//! Extractor de la sesión demo (cookie `HttpOnly` + `SameSite=Lax`, `Secure` configurable). F3.

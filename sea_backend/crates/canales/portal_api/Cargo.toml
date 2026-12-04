@@ -8,7 +8,8 @@ publish.workspace = true
 [dependencies]
 # Un canal depende de dominio, nunca al revés.
 clientes      = { workspace = true }
-contratos     = { workspace = true }
+pedidos       = { workspace = true }
+suscripciones = { workspace = true }
 pagos         = { workspace = true }
 cuentas       = { workspace = true }
 axum       = { workspace = true }

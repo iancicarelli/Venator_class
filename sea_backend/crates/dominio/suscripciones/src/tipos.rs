@@ -1,1 +1,1 @@
-//! Tipos públicos (DTO) del dominio `contratos`. Por definir.
+//! Tipos públicos (DTO) del dominio `suscripciones`. Por definir.

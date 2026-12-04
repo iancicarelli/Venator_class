@@ -1,1 +1,1 @@
-//! Lecturas del dominio `contratos`. Por definir.
+//! Lecturas del dominio `suscripciones`. Por definir.

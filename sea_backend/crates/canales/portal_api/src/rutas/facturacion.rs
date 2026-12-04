@@ -1,1 +1,1 @@
-//! Boletas y pagos del cliente de la sesión. Por definir.
+//! Facturación: boletas, métodos de pago y PDF "Hola mundo" del cliente de la sesión. F3 / F4 / F5.
