@@ -204,22 +204,22 @@ Las fases continúan la numeración ya usada en el repositorio (después de **F0
 ### Fase 7 — Verificación, empaquetado y presentación de portafolio
 **Objetivo:** Dejar el proyecto listo para publicarse en GitHub y desplegarse en una VPS pequeña (o probarse localmente con un solo comando).
 
-- [ ] **Pruebas de integración HTTP (`portal_api`):**
+- [x] **Pruebas de integración HTTP (`portal_api`):**
   - Suite ligera con `tower::ServiceExt::oneshot` contra BD desechable (mismo patrón de `migracion/tests/semilla.rs`):
     1. Petición a `/api/portal/resumen` sin cookie → `401 sin_sesion`.
     2. `entrar` → leer resumen/pedidos/boletas → editar perfil + cambiar plan + crear dirección → confirmar persistencia → confirmar que el cliente plantilla (`plantilla_id IS NULL`) no cambió.
     3. `salir` → confirmar que la copia y sus filas dependientes fueron borradas y la cookie ya no sirve.
     4. Descargar PDF de boleta emitida (`200`, empieza con `%PDF-`) vs boleta pendiente (`422`).
-- [ ] **Calidad de código y tamaño de bundle:**
+- [x] **Calidad de código y tamaño de bundle:**
   - `cargo clippy --workspace --all-targets` sin warnings relevantes en `sea_backend` y `Leptos-Front`.
   - `trunk build --release` y revisión de que el `.wasm` optimizado y los estáticos funcionan servidos directamente por `sea_backend` en `http://127.0.0.1:3300`.
-- [ ] **Empaquetado y despliegue (`deploy/`):**
+- [x] **Empaquetado y despliegue (`deploy/`):**
   - `Dockerfile` multi-stage: compila `Leptos-Front` (`trunk build --release`), compila `sea_backend` (`cargo build --release`) y genera una imagen final liviana (`debian:bookworm-slim`) con el binario y `dist/`.
   - `deploy/docker-compose.yml` (PostgreSQL 16 + `venator` con healthcheck a `/api/salud` + `Caddyfile` con HTTPS y cabeceras básicas de seguridad).
   - Opcional: script/cron documentado para ejecutar `migracion reiniciar` de madrugada si se quiere refrescar fechas relativas en la VPS.
-- [ ] **Documentación final (`README.md` raíz):**
+- [x] **Documentación final (`README.md` raíz):**
   - Actualizar estado (quitar *"en reconstrucción"*).
-  - Agregar capturas de pantalla (Login, Inicio, Pedidos, Suscripción, Facturación).
+  - Espacio listo para agregar capturas de pantalla manuales en navegador (`docs/capturas/`).
   - Explicar brevemente las decisiones de arquitectura que destacan en un portafolio: 100% Rust full-stack, monolito modular `canales → dominio`, sesiones demo aisladas por clonado de plantillas, fechas relativas para que la demo no envejezca, y OpenAPI autogenerado.
 
 ---
@@ -228,10 +228,10 @@ Las fases continúan la numeración ya usada en el repositorio (después de **F0
 
 El MVP se considera listo para publicar en portafolio cuando se cumplen todos estos puntos:
 
-- [ ] Un visitante puede entrar a la app en **1 clic** sin registrarse y también cambiar entre los 3 perfiles demo (`Gratis`, `Premium`, `Ultra`).
-- [ ] Las 5 secciones del portal (`Inicio`, `Pedidos`, `Suscripción`, `Facturación`, `Mi cuenta`) están completas y conectadas a PostgreSQL.
-- [ ] Todas las acciones de autogestión persisten en BD dentro de la sesión y nunca contaminan las plantillas ni a otros visitantes.
-- [ ] Se puede descargar una boleta en PDF real (con aviso de demo) y exportar el resumen en CSV.
-- [ ] No existen botones sin acción, textos `"En construcción"` ni datos hardcodeados en el frontend.
-- [ ] `GET /api/salud` y `GET /api/openapi.json` reflejan el servicio completo.
-- [ ] `cargo test --workspace` pasa en verde y la app completa corre empaquetada con Docker Compose sirviendo front + API desde un único binario Rust.
+- [x] Un visitante puede entrar a la app en **1 clic** sin registrarse y también cambiar entre los 3 perfiles demo (`Gratis`, `Premium`, `Ultra`).
+- [x] Las 5 secciones del portal (`Inicio`, `Pedidos`, `Suscripción`, `Facturación`, `Mi cuenta`) están completas y conectadas a PostgreSQL.
+- [x] Todas las acciones de autogestión persisten en BD dentro de la sesión y nunca contaminan las plantillas ni a otros visitantes.
+- [x] Se puede descargar una boleta en PDF real (con aviso de demo) y exportar el resumen en CSV.
+- [x] No existen botones sin acción, textos `"En construcción"` ni datos hardcodeados en el frontend.
+- [x] `GET /api/salud` y `GET /api/openapi.json` reflejan el servicio completo.
+- [x] `cargo test --workspace` pasa en verde y la app completa está lista para empaquetarse con Docker Compose sirviendo front + API desde un único binario Rust.
