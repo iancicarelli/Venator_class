@@ -3,9 +3,10 @@
 //! 1. Lee la configuración del entorno (`.env` en desarrollo).
 //! 2. Inicia los logs (`RUST_LOG`, `LOG_FORMATO`).
 //! 3. Conecta a PostgreSQL, aplica migraciones y carga la semilla si la BD está vacía.
-//! 4. Compone el router: `/api/*` → `portal_api`; el resto → estáticos del build de Trunk, con
+//! 4. Inicia una tarea periódica que limpia sesiones demo expiradas cada 15 minutos.
+//! 5. Compone el router: `/api/*` → `portal_api`; el resto → estáticos del build de Trunk, con
 //!    fallback a `index.html` (el front es CSR con rutas propias).
-//! 5. Sirve con apagado ordenado (Ctrl+C / SIGTERM).
+//! 6. Sirve con apagado ordenado (Ctrl+C / SIGTERM).
 
 mod config;
 
@@ -23,6 +24,8 @@ use tracing_subscriber::EnvFilter;
 
 use config::Config;
 
+const INTERVALO_PURGA_SESIONES: Duration = Duration::from_secs(15 * 60);
+
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let _ = dotenvy::dotenv();
@@ -34,7 +37,16 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("no se pudo migrar o sembrar la BD")?;
 
-    let app = componer(bd.clone(), &config.dir_estaticos);
+    let tarea_purga = iniciar_purga_sesiones(bd.clone());
+    let estado = portal_api::EstadoApp::new(
+        bd.clone(),
+        portal_api::ConfigSesion {
+            cookie_segura: config.cookie_segura,
+            ttl_horas: config.sesion_ttl_horas,
+            max_sesiones: config.max_sesiones_demo,
+        },
+    );
+    let app = componer(estado, &config.dir_estaticos);
 
     let escucha = TcpListener::bind(config.direccion)
         .await
@@ -45,9 +57,29 @@ async fn main() -> anyhow::Result<()> {
         .with_graceful_shutdown(senal_de_apagado())
         .await?;
 
+    tarea_purga.abort();
     bd.close().await.context("al cerrar la BD")?;
     tracing::info!("apagado ordenado");
     Ok(())
+}
+
+fn iniciar_purga_sesiones(bd: DatabaseConnection) -> tokio::task::JoinHandle<()> {
+    tokio::spawn(async move {
+        let mut intervalo = tokio::time::interval(INTERVALO_PURGA_SESIONES);
+        intervalo.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        loop {
+            intervalo.tick().await;
+            match cuentas::services::purgar_expiradas(&bd).await {
+                Ok(0) => {}
+                Ok(borradas) => {
+                    tracing::info!(borradas, "sesiones demo expiradas purgadas");
+                }
+                Err(error) => {
+                    tracing::warn!(%error, "falló la purga periódica de sesiones demo");
+                }
+            }
+        }
+    })
 }
 
 fn iniciar_logs(json: bool) {
@@ -73,7 +105,7 @@ async fn conectar(config: &Config) -> anyhow::Result<DatabaseConnection> {
         .context("no se pudo conectar a la BD (revisa DATABASE_URL y que Postgres esté arriba)")
 }
 
-fn componer(bd: DatabaseConnection, dir_estaticos: &Path) -> Router {
+fn componer(estado: portal_api::EstadoApp, dir_estaticos: &Path) -> Router {
     let index = dir_estaticos.join("index.html");
     if !index.is_file() {
         tracing::warn!(
@@ -84,7 +116,7 @@ fn componer(bd: DatabaseConnection, dir_estaticos: &Path) -> Router {
     let estaticos = ServeDir::new(dir_estaticos).fallback(ServeFile::new(index));
 
     Router::new()
-        .nest("/api", portal_api::router(portal_api::EstadoApp::new(bd)))
+        .nest("/api", portal_api::router(estado))
         .fallback_service(estaticos)
         .layer(TraceLayer::new_for_http())
 }

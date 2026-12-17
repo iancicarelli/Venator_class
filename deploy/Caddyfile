@@ -1,0 +1,17 @@
+# Proxy inverso Caddy con HTTPS automático para Venator.
+# En producción define DOMINIO=venator.tudominio.cl en deploy/.env.
+# Para probar en HTTP local sin dominio, deja DOMINIO=:80 y COOKIE_SEGURA=false.
+
+{$DOMINIO::80} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	reverse_proxy venator:3300
+}

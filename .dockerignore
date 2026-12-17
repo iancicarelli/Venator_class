@@ -1,0 +1,10 @@
+.git
+.gitignore
+**/target
+Leptos-Front/dist
+**/.env
+deploy/
+ROADMAP_MVP.md
+README.md
+CLAUDE.md
+PROYECTO.md

@@ -3,7 +3,7 @@
 
 use std::{net::SocketAddr, path::PathBuf, str::FromStr};
 
-use anyhow::{Context, anyhow};
+use anyhow::{Context, anyhow, ensure};
 
 pub struct Config {
     pub url_bd: String,
@@ -11,10 +11,24 @@ pub struct Config {
     pub direccion: SocketAddr,
     pub dir_estaticos: PathBuf,
     pub log_json: bool,
+    pub cookie_segura: bool,
+    pub sesion_ttl_horas: i64,
+    pub max_sesiones_demo: i64,
 }
 
 impl Config {
     pub fn desde_entorno() -> anyhow::Result<Self> {
+        let sesion_ttl_horas = opcional("SESION_TTL_HORAS", 24_i64)?;
+        ensure!(
+            sesion_ttl_horas >= 1,
+            "SESION_TTL_HORAS debe ser mayor o igual a 1"
+        );
+        let max_sesiones_demo = opcional("MAX_SESIONES_DEMO", 200_i64)?;
+        ensure!(
+            max_sesiones_demo >= 1,
+            "MAX_SESIONES_DEMO debe ser mayor o igual a 1"
+        );
+
         Ok(Self {
             url_bd: requerida("DATABASE_URL")?,
             max_conexiones_bd: opcional("DB_MAX_CONEXIONES", 5)?,
@@ -25,6 +39,9 @@ impl Config {
                 Ok("texto") | Err(_) => false,
                 Ok(_) => return Err(anyhow!("LOG_FORMATO debe ser `texto` o `json`")),
             },
+            cookie_segura: opcional("COOKIE_SEGURA", false)?,
+            sesion_ttl_horas,
+            max_sesiones_demo,
         })
     }
 }

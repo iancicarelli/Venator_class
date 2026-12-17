@@ -15,7 +15,10 @@ pub enum ErrorApi {
     NoEncontrado,
     #[error("no hay una sesión de demo activa")]
     SinSesion,
-    /// Entrada inválida; el texto se muestra al usuario tal cual.
+    /// Cuerpo o parámetros sintácticamente inválidos (ej. JSON mal formado).
+    #[error("{0}")]
+    SolicitudInvalida(String),
+    /// Entrada inválida por regla de negocio; el texto se muestra al usuario tal cual.
     #[error("{0}")]
     Validacion(String),
     #[error("hay demasiadas solicitudes, intenta en un momento")]
@@ -34,6 +37,7 @@ impl ErrorApi {
         match self {
             Self::NoEncontrado => (StatusCode::NOT_FOUND, "no_encontrado"),
             Self::SinSesion => (StatusCode::UNAUTHORIZED, "sin_sesion"),
+            Self::SolicitudInvalida(_) => (StatusCode::BAD_REQUEST, "solicitud_invalida"),
             Self::Validacion(_) => (StatusCode::UNPROCESSABLE_ENTITY, "validacion"),
             Self::Saturado => (StatusCode::SERVICE_UNAVAILABLE, "saturado"),
             Self::Interno(_) => (StatusCode::INTERNAL_SERVER_ERROR, "interno"),

@@ -1,6 +1,7 @@
+mod api;
 mod app;
 mod componentes;
-mod demo;
+mod formato;
 mod navegacion;
 mod paginas;
 
