@@ -13,6 +13,7 @@ path = "src/main.rs"
 [dependencies]
 portal_api = { workspace = true }
 migracion  = { workspace = true }
+cuentas    = { workspace = true }
 # A futuro, otros canales: bot, panel, webhooks…
 tokio              = { workspace = true }
 axum               = { workspace = true }

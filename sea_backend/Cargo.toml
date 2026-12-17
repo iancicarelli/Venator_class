@@ -49,6 +49,7 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
 dotenvy            = "0.15.7"
 rand               = "0.10.4"    # ids de sesión demo
 base64             = "0.22.1"    # id de sesión en la cookie
+sha2               = "0.10.9"    # hash SHA-256 del token de sesión demo
 
 # Crates internos (path) para no repetir rutas relativas.
 clientes      = { path = "crates/dominio/clientes" }

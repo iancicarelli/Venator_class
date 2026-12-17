@@ -10,3 +10,4 @@ sea-orm   = { workspace = true }
 serde     = { workspace = true }
 chrono    = { workspace = true }
 thiserror = { workspace = true }
+utoipa    = { workspace = true }

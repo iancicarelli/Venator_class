@@ -1,0 +1,68 @@
+# Despliegue de producción / VPS de Venator (PostgreSQL 16 + Venator + Caddy con HTTPS).
+#
+# Uso desde la carpeta deploy/:
+#   cp .env.example .env && chmod 600 .env   # ajustar DOMINIO y POSTGRES_PASSWORD
+#   docker compose up -d --build
+name: venator
+
+services:
+  bd:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-venator}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:-venator}
+    volumes:
+      - venator_bd:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-venator} -d ${POSTGRES_DB:-venator}"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  venator:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      bd:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-venator}:${POSTGRES_PASSWORD}@bd:5432/${POSTGRES_DB:-venator}
+      DB_MAX_CONEXIONES: ${DB_MAX_CONEXIONES:-5}
+      DIRECCION: 0.0.0.0:3300
+      DIR_ESTATICOS: /srv/venator/dist
+      RUST_LOG: ${RUST_LOG:-info,sea_orm=warn,sqlx=warn}
+      LOG_FORMATO: ${LOG_FORMATO:-json}
+      COOKIE_SEGURA: ${COOKIE_SEGURA:-true}
+      SESION_TTL_HORAS: ${SESION_TTL_HORAS:-24}
+      MAX_SESIONES_DEMO: ${MAX_SESIONES_DEMO:-200}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3300/api/salud"]
+      interval: 30s
+      timeout: 3s
+      start_period: 15s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      venator:
+        condition: service_healthy
+    environment:
+      DOMINIO: ${DOMINIO:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  venator_bd:
+  caddy_data:
+  caddy_config:

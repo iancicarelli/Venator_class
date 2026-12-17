@@ -1,0 +1,350 @@
+//! Pruebas de integración HTTP del canal `portal_api` con `tower::ServiceExt::oneshot` contra
+//! PostgreSQL real en una BD desechable (`venator_api_prueba_*`). Si `DATABASE_URL` no está
+//! definida, las pruebas se saltan avisando (mismo patrón que `migracion/tests/semilla.rs`).
+
+use axum::{
+    Router,
+    body::Body,
+    http::{Method, Request, StatusCode, header},
+};
+use http_body_util::BodyExt;
+use portal_api::{ConfigSesion, EstadoApp};
+use sea_orm::{ConnectionTrait, Database, DatabaseConnection, DbErr, Statement};
+use serde_json::{Value, json};
+use tower::ServiceExt;
+
+async fn preparar_bd_desechable() -> Result<Option<(DatabaseConnection, DatabaseConnection, String)>, DbErr> {
+    let _ = dotenvy::from_filename("../../../.env");
+    let Ok(url) = std::env::var("DATABASE_URL") else {
+        eprintln!("DATABASE_URL no definida: se salta la prueba HTTP de integración");
+        return Ok(None);
+    };
+
+    let (base, _) = url.rsplit_once('/').expect("DATABASE_URL sin nombre de BD");
+    let nombre = format!("venator_api_prueba_{}", std::process::id());
+    let admin = Database::connect(&url).await?;
+    admin
+        .execute_unprepared(&format!("DROP DATABASE IF EXISTS {nombre} WITH (FORCE)"))
+        .await?;
+    admin
+        .execute_unprepared(&format!("CREATE DATABASE {nombre}"))
+        .await?;
+
+    let bd = Database::connect(format!("{base}/{nombre}")).await?;
+    migracion::preparar(&bd).await?;
+    Ok(Some((admin, bd, nombre)))
+}
+
+async fn contar(bd: &DatabaseConnection, sql: &str) -> i64 {
+    bd.query_one_raw(Statement::from_string(bd.get_database_backend(), sql))
+        .await
+        .unwrap()
+        .unwrap()
+        .try_get_by_index(0)
+        .unwrap()
+}
+
+async fn leer_texto(bd: &DatabaseConnection, sql: &str) -> String {
+    bd.query_one_raw(Statement::from_string(bd.get_database_backend(), sql))
+        .await
+        .unwrap()
+        .unwrap()
+        .try_get_by_index(0)
+        .unwrap()
+}
+
+fn extraer_cookie(resp: &axum::http::Response<Body>) -> String {
+    let set_cookie = resp
+        .headers()
+        .get(header::SET_COOKIE)
+        .expect("falta cabecera Set-Cookie")
+        .to_str()
+        .unwrap();
+    set_cookie
+        .split(';')
+        .next()
+        .expect("Set-Cookie vacía")
+        .to_string()
+}
+
+async fn enviar(
+    app: &Router,
+    metodo: Method,
+    ruta: &str,
+    cookie: Option<&str>,
+    cuerpo: Option<Value>,
+) -> (StatusCode, axum::http::HeaderMap, Vec<u8>) {
+    let mut builder = Request::builder().method(metodo).uri(ruta);
+    if let Some(c) = cookie {
+        builder = builder.header(header::COOKIE, c);
+    }
+    let body = match cuerpo {
+        Some(v) => {
+            builder = builder.header(header::CONTENT_TYPE, "application/json");
+            Body::from(v.to_string())
+        }
+        None => Body::empty(),
+    };
+    let resp = app
+        .clone()
+        .oneshot(builder.body(body).unwrap())
+        .await
+        .unwrap();
+    let status = resp.status();
+    let headers = resp.headers().clone();
+    let bytes = resp.into_body().collect().await.unwrap().to_bytes().to_vec();
+    (status, headers, bytes)
+}
+
+#[tokio::test]
+async fn flujo_completo_portal_api() -> Result<(), DbErr> {
+    let Some((admin, bd, nombre_bd)) = preparar_bd_desechable().await? else {
+        return Ok(());
+    };
+
+    let app = Router::new().nest(
+        "/api",
+        portal_api::router(EstadoApp::new(bd.clone(), ConfigSesion::default())),
+    );
+
+    let resultado = async {
+        // 0. Salud y OpenAPI públicos.
+        let (st, _, body) = enviar(&app, Method::GET, "/api/salud", None, None).await;
+        assert_eq!(st, StatusCode::OK);
+        let salud: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(salud["estado"], "ok");
+
+        let (st, _, body) = enviar(&app, Method::GET, "/api/openapi.json", None, None).await;
+        assert_eq!(st, StatusCode::OK);
+        let openapi: Value = serde_json::from_slice(&body).unwrap();
+        assert!(openapi["paths"]["/api/portal/resumen"].is_object());
+
+        // 1. Petición a /api/portal/resumen sin cookie -> 401 sin_sesion.
+        let (st, _, body) = enviar(&app, Method::GET, "/api/portal/resumen", None, None).await;
+        assert_eq!(st, StatusCode::UNAUTHORIZED);
+        let err: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(err["codigo"], "sin_sesion");
+
+        // JSON mal formado en /demo/entrar -> 400 JSON (nunca texto plano).
+        let req_roto = Request::builder()
+            .method(Method::POST)
+            .uri("/api/portal/demo/entrar")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from("{mal_formado"))
+            .unwrap();
+        let resp_roto = app.clone().oneshot(req_roto).await.unwrap();
+        assert_eq!(resp_roto.status(), StatusCode::BAD_REQUEST);
+        let err_roto: Value =
+            serde_json::from_slice(&resp_roto.into_body().collect().await.unwrap().to_bytes())
+                .unwrap();
+        assert_eq!(err_roto["codigo"], "solicitud_invalida");
+
+        // 2. Entrar como Martina (plantilla 1) -> leer resumen/pedidos/boletas -> editar perfil,
+        //    cambiar plan y crear dirección -> confirmar persistencia y aislamiento de plantilla.
+        let req_entrar = Request::builder()
+            .method(Method::POST)
+            .uri("/api/portal/demo/entrar")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(json!({ "plantilla_id": 1 }).to_string()))
+            .unwrap();
+        let resp_entrar = app.clone().oneshot(req_entrar).await.unwrap();
+        assert_eq!(resp_entrar.status(), StatusCode::OK);
+        let cookie = extraer_cookie(&resp_entrar);
+        assert!(cookie.starts_with("venator_sesion="));
+
+        let (st, _, body) =
+            enviar(&app, Method::GET, "/api/portal/resumen", Some(&cookie), None).await;
+        assert_eq!(st, StatusCode::OK);
+        let resumen: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(resumen["usuario"]["nombre"], "Martina Fuentes");
+        assert!(resumen["pedido_activo"].is_object());
+
+        let (st, _, body) =
+            enviar(&app, Method::GET, "/api/portal/pedidos", Some(&cookie), None).await;
+        assert_eq!(st, StatusCode::OK);
+        let pedidos: Vec<Value> = serde_json::from_slice(&body).unwrap();
+        assert_eq!(pedidos.len(), 7);
+
+        let (st, _, body) = enviar(
+            &app,
+            Method::GET,
+            "/api/portal/facturacion/boletas",
+            Some(&cookie),
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        let fact: Value = serde_json::from_slice(&body).unwrap();
+        let boletas = fact["boletas"].as_array().unwrap();
+        assert_eq!(boletas.len(), 12);
+        let emitida_id = boletas
+            .iter()
+            .find(|b| !b["folio"].is_null())
+            .unwrap()["id"]
+            .as_i64()
+            .unwrap();
+        let pendiente_id = boletas
+            .iter()
+            .find(|b| b["folio"].is_null())
+            .unwrap()["id"]
+            .as_i64()
+            .unwrap();
+
+        // 4. Descargar PDF de boleta emitida (200, empieza con %PDF-) vs pendiente (422).
+        let (st, hdrs, pdf_bytes) = enviar(
+            &app,
+            Method::GET,
+            &format!("/api/portal/facturacion/boletas/{emitida_id}/pdf"),
+            Some(&cookie),
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(
+            hdrs.get(header::CONTENT_TYPE).unwrap(),
+            "application/pdf"
+        );
+        assert!(pdf_bytes.starts_with(b"%PDF-"));
+
+        let (st, _, body) = enviar(
+            &app,
+            Method::GET,
+            &format!("/api/portal/facturacion/boletas/{pendiente_id}/pdf"),
+            Some(&cookie),
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY);
+        let err_pdf: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(err_pdf["codigo"], "validacion");
+
+        // Exportación CSV
+        let (st, _, csv_bytes) = enviar(
+            &app,
+            Method::GET,
+            "/api/portal/facturacion/boletas/exportar.csv",
+            Some(&cookie),
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        let csv_txt = String::from_utf8(csv_bytes).unwrap();
+        assert!(csv_txt.contains("folio,fecha,tipo,concepto,monto_clp,estado"));
+
+        // Editar perfil, cambiar plan a Ultra y crear una nueva dirección principal.
+        let (st, _, body) = enviar(
+            &app,
+            Method::PATCH,
+            "/api/portal/cuenta/perfil",
+            Some(&cookie),
+            Some(json!({
+                "nombre": "Martina Prueba",
+                "nombre_corto": "Marti",
+                "correo": "marti.prueba@example.com",
+                "telefono": "+56 9 0000 1234"
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        let cuenta: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(cuenta["perfil"]["nombre"], "Martina Prueba");
+
+        let (st, _, body) = enviar(
+            &app,
+            Method::POST,
+            "/api/portal/suscripcion/cambiar",
+            Some(&cookie),
+            Some(json!({ "plan_id": "ultra" })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        let sus: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(sus["actual"]["plan_id"], "ultra");
+
+        let (st, _, body) = enviar(
+            &app,
+            Method::POST,
+            "/api/portal/cuenta/direcciones",
+            Some(&cookie),
+            Some(json!({
+                "etiqueta": "Taller",
+                "calle": "Av. Prueba",
+                "numero": "42",
+                "depto": null,
+                "comuna": "Providencia",
+                "region": "Metropolitana",
+                "principal": true
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        let cuenta_dir: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(cuenta_dir["direcciones"].as_array().unwrap().len(), 3);
+
+        // Confirmar persistencia al volver a leer /demo/yo.
+        let (st, _, body) =
+            enviar(&app, Method::GET, "/api/portal/demo/yo", Some(&cookie), None).await;
+        assert_eq!(st, StatusCode::OK);
+        let yo: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(yo["nombre"], "Martina Prueba");
+        assert_eq!(yo["plan_id"], "ultra");
+
+        // Confirmar que el cliente plantilla (plantilla_id IS NULL) NO se modificó.
+        let nombre_plantilla = leer_texto(
+            &bd,
+            "SELECT nombre FROM clientes WHERE id = 1 AND plantilla_id IS NULL",
+        )
+        .await;
+        assert_eq!(nombre_plantilla, "Martina Fuentes");
+        let plan_plantilla =
+            leer_texto(&bd, "SELECT plan_id FROM suscripciones WHERE cliente_id = 1").await;
+        assert_eq!(plan_plantilla, "premium");
+
+        // Probar /demo/reiniciar con la misma cookie.
+        let (st, _, body) =
+            enviar(&app, Method::POST, "/api/portal/demo/reiniciar", Some(&cookie), None).await;
+        assert_eq!(st, StatusCode::OK);
+        let reiniciada: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(reiniciada["nombre"], "Martina Fuentes");
+        assert_eq!(reiniciada["plan_id"], "premium");
+        assert_eq!(
+            contar(&bd, "SELECT count(*) FROM clientes WHERE plantilla_id IS NOT NULL").await,
+            1
+        );
+
+        // 3. Salir -> borrado en cascada y la cookie ya no sirve (401).
+        let (st, hdrs, _) =
+            enviar(&app, Method::POST, "/api/portal/demo/salir", Some(&cookie), None).await;
+        assert_eq!(st, StatusCode::NO_CONTENT);
+        assert!(
+            hdrs.get(header::SET_COOKIE)
+                .unwrap()
+                .to_str()
+                .unwrap()
+                .contains("Max-Age=0")
+        );
+
+        let (st, _, _) =
+            enviar(&app, Method::GET, "/api/portal/demo/yo", Some(&cookie), None).await;
+        assert_eq!(st, StatusCode::UNAUTHORIZED);
+
+        assert_eq!(
+            contar(&bd, "SELECT count(*) FROM clientes WHERE plantilla_id IS NOT NULL").await,
+            0
+        );
+        assert_eq!(contar(&bd, "SELECT count(*) FROM sesiones_demo").await, 0);
+        assert_eq!(
+            contar(&bd, "SELECT count(*) FROM clientes WHERE plantilla_id IS NULL").await,
+            3
+        );
+
+        Ok::<(), DbErr>(())
+    }
+    .await;
+
+    bd.close().await?;
+    admin
+        .execute_unprepared(&format!("DROP DATABASE IF EXISTS {nombre_bd} WITH (FORCE)"))
+        .await?;
+    resultado
+}

@@ -183,4 +183,10 @@
   .cifras {
     font-variant-numeric: tabular-nums;
   }
+
+  /* Campos de formulario coherentes con el sistema de tokens. */
+  .campo {
+    @apply w-full rounded-xl border border-borde bg-tarjeta px-3.5 py-2.5 text-sm text-fuerte
+      placeholder:text-tenue transition-colors focus:border-marca focus:outline-none;
+  }
 }
