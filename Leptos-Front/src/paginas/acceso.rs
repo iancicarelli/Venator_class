@@ -24,6 +24,7 @@ pub fn Login() -> impl IntoView {
     let seleccionada = RwSignal::new(None::<i64>);
     let entrando = RwSignal::new(false);
     let error_entrar = RwSignal::new(None::<String>);
+    let sesion_terminada = api::tomar_aviso_sesion_terminada();
 
     let plantillas = LocalResource::new(move || {
         let _ = intento.get();
@@ -84,6 +85,18 @@ pub fn Login() -> impl IntoView {
                         </div>
                     </div>
                 </Banda>
+
+                {sesion_terminada
+                    .then(|| {
+                        view! {
+                            <p
+                                role="status"
+                                class="rounded-2xl bg-aviso-fondo px-4 py-3 text-sm font-medium text-aviso"
+                            >
+                                "Tu sesión de demo terminó. Cada visita dura un tiempo limitado y sus cambios se borran: vuelve a entrar cuando quieras."
+                            </p>
+                        }
+                    })}
 
                 {move || match plantillas.get() {
                     None => view! { <Cargando mensaje="Cargando perfiles demo…"/> }.into_any(),

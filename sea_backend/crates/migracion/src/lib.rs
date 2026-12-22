@@ -3,7 +3,7 @@
 //! - `Migrator`: migraciones SeaORM. El esquema está escrito en SQL (`sql/esquema.sql`) porque
 //!   es solo Postgres y así se leen de una vez las restricciones (`CHECK`, índices parciales).
 //! - [`preparar`]: lo que corre el servidor al arrancar (migrar + sembrar si la BD está vacía).
-//! - [`reiniciar`]: vuelve la BD a la semilla. Lo usa el reset diario (PROYECTO.md, P4) y la CLI.
+//! - [`reiniciar`]: vuelve la BD a la semilla. Lo usa el reset diario y la CLI.
 
 pub use sea_orm_migration::prelude::*;
 use sea_orm_migration::sea_orm::DatabaseConnection;

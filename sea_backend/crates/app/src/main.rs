@@ -3,14 +3,16 @@
 //! 1. Lee la configuración del entorno (`.env` en desarrollo).
 //! 2. Inicia los logs (`RUST_LOG`, `LOG_FORMATO`).
 //! 3. Conecta a PostgreSQL, aplica migraciones y carga la semilla si la BD está vacía.
-//! 4. Inicia una tarea periódica que limpia sesiones demo expiradas cada 15 minutos.
+//! 4. Inicia dos tareas de fondo: la purga de sesiones demo expiradas cada 15 minutos y el
+//!    reinicio diario de la BD a la semilla.
 //! 5. Compone el router: `/api/*` → `portal_api`; el resto → estáticos del build de Trunk, con
 //!    fallback a `index.html` (el front es CSR con rutas propias).
 //! 6. Sirve con apagado ordenado (Ctrl+C / SIGTERM).
 
 mod config;
+mod reinicio;
 
-use std::{path::Path, time::Duration};
+use std::{net::SocketAddr, path::Path, time::Duration};
 
 use anyhow::Context;
 use axum::Router;
@@ -38,12 +40,19 @@ async fn main() -> anyhow::Result<()> {
         .context("no se pudo migrar o sembrar la BD")?;
 
     let tarea_purga = iniciar_purga_sesiones(bd.clone());
+    let tarea_reinicio = reinicio::iniciar(bd.clone(), config.hora_reinicio);
     let estado = portal_api::EstadoApp::new(
         bd.clone(),
         portal_api::ConfigSesion {
             cookie_segura: config.cookie_segura,
             ttl_horas: config.sesion_ttl_horas,
             max_sesiones: config.max_sesiones_demo,
+        },
+        portal_api::ConfigProteccion {
+            redes_proxy: config.redes_proxy,
+            entradas_por_hora: config.limite_entradas_hora,
+            solicitudes_por_minuto: config.limite_solicitudes_minuto,
+            ..Default::default()
         },
     );
     let app = componer(estado, &config.dir_estaticos);
@@ -53,11 +62,16 @@ async fn main() -> anyhow::Result<()> {
         .with_context(|| format!("no se pudo escuchar en {}", config.direccion))?;
     tracing::info!(direccion = %config.direccion, "Venator escuchando");
 
-    axum::serve(escucha, app)
-        .with_graceful_shutdown(senal_de_apagado())
-        .await?;
+    axum::serve(
+        escucha,
+        // Con la IP de la conexión, que necesitan los límites por IP.
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(senal_de_apagado())
+    .await?;
 
     tarea_purga.abort();
+    tarea_reinicio.abort();
     bd.close().await.context("al cerrar la BD")?;
     tracing::info!("apagado ordenado");
     Ok(())

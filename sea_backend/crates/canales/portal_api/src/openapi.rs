@@ -8,7 +8,7 @@ use utoipa::OpenApi;
 #[openapi(
     info(
         title = "Venator · API del portal de clientes (demo)",
-        description = "Portal de clientes de una multitienda ficticia. Todos los datos son ficticios.",
+        description = "Portal de clientes de una multitienda ficticia. Todos los datos son ficticios. Las rutas de `/api/portal` tienen un límite de solicitudes por IP: al superarlo responden `429` con `Retry-After`.",
     ),
     paths(
         crate::salud::salud,

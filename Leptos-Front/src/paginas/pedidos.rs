@@ -7,8 +7,9 @@ use leptos_router::hooks::{use_navigate, use_params_map};
 use leptos_router::NavigateOptions;
 
 use crate::api::{
-    self, ErrorCliente,
+    self,
     tipos::{PedidoDetalle, PedidoResumen},
+    ErrorCliente,
 };
 use crate::componentes::icono::{Glifo, Icono};
 use crate::componentes::seguimiento::{EstiloSeguimiento, SeguimientoPedido};
@@ -82,10 +83,7 @@ fn ContenidoPedidos(pedidos: Vec<PedidoResumen>) -> impl IntoView {
         .iter()
         .filter(|p| FiltroPedido::EnCurso.deja_pasar(&p.estado))
         .count();
-    let entregados = pedidos
-        .iter()
-        .filter(|p| p.estado == "entregado")
-        .count();
+    let entregados = pedidos.iter().filter(|p| p.estado == "entregado").count();
     let activo_numero = pedidos
         .iter()
         .find(|p| FiltroPedido::EnCurso.deja_pasar(&p.estado))

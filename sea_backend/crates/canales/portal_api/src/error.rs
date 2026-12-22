@@ -3,7 +3,7 @@
 
 use axum::{
     Json,
-    http::StatusCode,
+    http::{HeaderValue, StatusCode, header},
     response::{IntoResponse, Response},
 };
 use serde::Serialize;
@@ -21,8 +21,16 @@ pub enum ErrorApi {
     /// Entrada inválida por regla de negocio; el texto se muestra al usuario tal cual.
     #[error("{0}")]
     Validacion(String),
-    #[error("hay demasiadas solicitudes, intenta en un momento")]
+    /// Se alcanzó el tope global de sesiones demo.
+    #[error("La demo está llena en este momento. Vuelve a intentar en unos minutos.")]
     Saturado,
+    /// Límite por IP. `espera_seg` va en `Retry-After`.
+    #[error("{mensaje}")]
+    Limite { mensaje: String, espera_seg: u64 },
+    #[error("La solicitud es demasiado grande.")]
+    CuerpoGrande,
+    #[error("El servidor tardó demasiado en responder. Vuelve a intentar.")]
+    TiempoAgotado,
     /// Error inesperado. El detalle va al log, nunca a la respuesta.
     #[error("error interno")]
     Interno(#[source] Box<dyn std::error::Error + Send + Sync>),
@@ -40,6 +48,9 @@ impl ErrorApi {
             Self::SolicitudInvalida(_) => (StatusCode::BAD_REQUEST, "solicitud_invalida"),
             Self::Validacion(_) => (StatusCode::UNPROCESSABLE_ENTITY, "validacion"),
             Self::Saturado => (StatusCode::SERVICE_UNAVAILABLE, "saturado"),
+            Self::Limite { .. } => (StatusCode::TOO_MANY_REQUESTS, "limite"),
+            Self::CuerpoGrande => (StatusCode::PAYLOAD_TOO_LARGE, "cuerpo_grande"),
+            Self::TiempoAgotado => (StatusCode::SERVICE_UNAVAILABLE, "tiempo_agotado"),
             Self::Interno(_) => (StatusCode::INTERNAL_SERVER_ERROR, "interno"),
         }
     }
@@ -64,6 +75,11 @@ impl IntoResponse for ErrorApi {
             codigo,
             mensaje: self.to_string(),
         };
-        (estado, Json(cuerpo)).into_response()
+        let mut resp = (estado, Json(cuerpo)).into_response();
+        if let Self::Limite { espera_seg, .. } = self {
+            resp.headers_mut()
+                .insert(header::RETRY_AFTER, HeaderValue::from(espera_seg));
+        }
+        resp
     }
 }

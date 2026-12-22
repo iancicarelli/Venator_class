@@ -4,8 +4,9 @@ use leptos_router::hooks::use_navigate;
 use leptos_router::NavigateOptions;
 
 use crate::api::{
-    self, ErrorCliente,
+    self,
     tipos::{PedidoDetalle, PedidoResumen, PlanCatalogo, ResumenInicio, SuscripcionActual},
+    ErrorCliente,
 };
 use crate::componentes::icono::{Glifo, Icono};
 use crate::componentes::seguimiento::{EstiloSeguimiento, SeguimientoPedido};
@@ -266,8 +267,14 @@ fn TuPlan(suscripcion: SuscripcionActual) -> impl IntoView {
         formato::clp(i64::from(suscripcion.precio_mensual))
     };
     let es_pago = suscripcion.precio_mensual > 0;
-    let detalle_renovacion = match (suscripcion.estado.as_str(), suscripcion.renueva_el.as_deref()) {
-        ("cancelada", Some(fecha)) => format!("Cancelada · activa hasta el {}", formato::fecha_corta(fecha)),
+    let detalle_renovacion = match (
+        suscripcion.estado.as_str(),
+        suscripcion.renueva_el.as_deref(),
+    ) {
+        ("cancelada", Some(fecha)) => format!(
+            "Cancelada · activa hasta el {}",
+            formato::fecha_corta(fecha)
+        ),
         (_, Some(fecha)) => format!("Se renueva el {}", formato::fecha_corta(fecha)),
         _ => "Sin vencimiento ni cobros mensuales".to_string(),
     };

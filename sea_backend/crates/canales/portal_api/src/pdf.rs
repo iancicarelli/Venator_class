@@ -195,7 +195,14 @@ pub fn generar_boleta_pdf(datos: &BoletaPdfDatos) -> Vec<u8> {
         "0.953 0.953 0.969 rg 62 {y_total_box} 471 44 re f"
     );
     contenido.push_str("0.075 0.000 0.443 rg\n");
-    escribir_texto(&mut contenido, "F2", 12, 78, y_total_box + 17, "TOTAL PAGADO");
+    escribir_texto(
+        &mut contenido,
+        "F2",
+        12,
+        78,
+        y_total_box + 17,
+        "TOTAL PAGADO",
+    );
     escribir_texto(&mut contenido, "F2", 18, 418, y_total_box + 15, &monto_txt);
 
     // Sello inferior de demostración

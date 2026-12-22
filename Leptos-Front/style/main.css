@@ -167,6 +167,12 @@
       font-medium tracking-[0.14em] whitespace-nowrap text-debil uppercase;
   }
 
+  /* El mismo aviso en pantallas chicas: franja fina bajo la barra superior. */
+  .franja-demo {
+    @apply border-t border-dashed border-n-300 bg-fondo px-4 py-1 text-center font-mono
+      text-[10.5px] font-medium tracking-[0.14em] whitespace-nowrap text-debil uppercase;
+  }
+
   /* Tarjeta de contenido informativo: borde sutil + sombra suave. */
   .tarjeta {
     @apply rounded-2xl border border-borde bg-tarjeta shadow-suave;

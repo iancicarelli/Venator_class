@@ -7,8 +7,9 @@ use leptos_router::hooks::use_navigate;
 use leptos_router::NavigateOptions;
 
 use crate::api::{
-    self, ErrorCliente,
+    self,
     tipos::{CuentaCliente, EntradaDireccion, EntradaPerfil, PreferenciasAvisos},
+    ErrorCliente,
 };
 use crate::componentes::icono::{Glifo, Icono};
 use crate::componentes::ui::{
@@ -157,7 +158,11 @@ fn TarjetaPerfil(datos: RwSignal<Option<CuentaCliente>>) -> impl IntoView {
             correo: correo.get_untracked(),
             telefono: {
                 let t = telefono.get_untracked();
-                if t.trim().is_empty() { None } else { Some(t) }
+                if t.trim().is_empty() {
+                    None
+                } else {
+                    Some(t)
+                }
             },
         };
         guardando.set(true);
@@ -329,7 +334,11 @@ fn TarjetaDirecciones(datos: RwSignal<Option<CuentaCliente>>) -> impl IntoView {
             numero: numero.get_untracked(),
             depto: {
                 let d = depto.get_untracked();
-                if d.trim().is_empty() { None } else { Some(d) }
+                if d.trim().is_empty() {
+                    None
+                } else {
+                    Some(d)
+                }
             },
             comuna: comuna.get_untracked(),
             region: region.get_untracked(),

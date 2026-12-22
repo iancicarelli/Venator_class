@@ -7,8 +7,9 @@ use leptos_router::hooks::use_navigate;
 use leptos_router::NavigateOptions;
 
 use crate::api::{
-    self, ErrorCliente,
+    self,
     tipos::{PlanCatalogo, ResumenSuscripcion},
+    ErrorCliente,
 };
 use crate::componentes::icono::{Glifo, Icono};
 use crate::componentes::ui::{

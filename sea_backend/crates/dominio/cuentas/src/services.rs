@@ -100,7 +100,8 @@ async fn purgar_expiradas_en<C: ConnectionTrait>(conn: &C) -> Result<u64, ErrorC
 ///
 /// En una sola transacción:
 /// 1. Toma un advisory lock transaccional para que el tope `max_sesiones` sea exacto bajo concurrencia.
-/// 2. Purga sesiones expiradas antes de comprobar el límite `max_sesiones`.
+/// 2. Purga sesiones expiradas y cierra la que se reemplaza (`hash_previo`) antes de comprobar el
+///    límite `max_sesiones`. Si algo falla después, la sesión previa sigue viva.
 /// 3. Valida cupo y existencia de la plantilla.
 /// 4. Clona cliente, direcciones, suscripción, métodos de pago, pedidos (remapeando IDs),
 ///    ítems, eventos y boletas, desplazando todas las fechas al día actual para que la demo no envejezca.
@@ -110,6 +111,7 @@ pub async fn crear_sesion(
     plantilla_id: Option<i64>,
     ttl_horas: i64,
     max_sesiones: i64,
+    hash_previo: Option<&str>,
 ) -> Result<SesionCreada, ErrorCuenta> {
     let txn = bd.begin().await?;
 
@@ -123,6 +125,9 @@ pub async fn crear_sesion(
 
     // 2. Purgar expiradas antes de contar activas para no devolver 503 por sesiones muertas.
     purgar_expiradas_en(&txn).await?;
+    if let Some(hash) = hash_previo {
+        cerrar_sesion_en(&txn, hash).await?;
+    }
 
     let activas = Conteo::find_by_statement(Statement::from_string(
         DatabaseBackend::Postgres,
@@ -192,6 +197,13 @@ pub async fn crear_sesion(
 
 /// Cierra la sesión y elimina la copia del cliente asociada (`ON DELETE CASCADE`).
 pub async fn cerrar_sesion(bd: &DatabaseConnection, token_hash: &str) -> Result<bool, ErrorCuenta> {
+    cerrar_sesion_en(bd, token_hash).await
+}
+
+async fn cerrar_sesion_en<C: ConnectionTrait>(
+    conn: &C,
+    token_hash: &str,
+) -> Result<bool, ErrorCuenta> {
     let stmt = Statement::from_sql_and_values(
         DatabaseBackend::Postgres,
         "DELETE FROM clientes
@@ -199,7 +211,7 @@ pub async fn cerrar_sesion(bd: &DatabaseConnection, token_hash: &str) -> Result<
            AND id IN (SELECT cliente_id FROM sesiones_demo WHERE id = $1)",
         [token_hash.into()],
     );
-    let res = bd.execute_raw(stmt).await?;
+    let res = conn.execute_raw(stmt).await?;
     Ok(res.rows_affected() > 0)
 }
 
@@ -424,7 +436,9 @@ async fn clonar_plantilla(
     .await?;
 
     for b in boletas_orig {
-        let nuevo_pedido_id = b.pedido_id.and_then(|orig| mapa_pedidos.get(&orig).copied());
+        let nuevo_pedido_id = b
+            .pedido_id
+            .and_then(|orig| mapa_pedidos.get(&orig).copied());
         txn.execute_raw(Statement::from_sql_and_values(
             DatabaseBackend::Postgres,
             "INSERT INTO boletas (cliente_id, folio, tipo, pedido_id, concepto, fecha, monto, estado)

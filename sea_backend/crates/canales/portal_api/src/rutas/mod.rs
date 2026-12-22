@@ -10,16 +10,21 @@ pub(crate) mod suscripcion;
 
 use axum::{
     Router,
+    middleware::from_fn_with_state,
     routing::{delete, get, patch, post},
 };
 
-use crate::EstadoApp;
+use crate::{EstadoApp, limites};
 
-pub(crate) fn router() -> Router<EstadoApp> {
+pub(crate) fn router(estado: &EstadoApp) -> Router<EstadoApp> {
     Router::new()
         // Demo / Sesión
         .route("/demo/plantillas", get(demo::plantillas))
-        .route("/demo/entrar", post(demo::entrar))
+        .route(
+            "/demo/entrar",
+            post(demo::entrar)
+                .route_layer(from_fn_with_state(estado.clone(), limites::por_entrada)),
+        )
         .route("/demo/reiniciar", post(demo::reiniciar))
         .route("/demo/salir", post(demo::salir))
         .route("/demo/yo", get(demo::yo))
@@ -62,11 +67,18 @@ pub(crate) fn router() -> Router<EstadoApp> {
         // Mi cuenta
         .route("/cuenta", get(cuenta::obtener))
         .route("/cuenta/perfil", patch(cuenta::actualizar_perfil))
-        .route("/cuenta/preferencias", patch(cuenta::actualizar_preferencias))
+        .route(
+            "/cuenta/preferencias",
+            patch(cuenta::actualizar_preferencias),
+        )
         .route("/cuenta/direcciones", post(cuenta::crear_direccion))
         .route(
             "/cuenta/direcciones/{id}/principal",
             patch(cuenta::marcar_direccion_principal),
         )
-        .route("/cuenta/direcciones/{id}", delete(cuenta::eliminar_direccion))
+        .route(
+            "/cuenta/direcciones/{id}",
+            delete(cuenta::eliminar_direccion),
+        )
+        .layer(from_fn_with_state(estado.clone(), limites::por_solicitud))
 }

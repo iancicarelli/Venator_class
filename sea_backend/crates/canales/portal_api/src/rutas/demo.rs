@@ -115,6 +115,7 @@ pub async fn plantillas(
         (status = 200, description = "Sesión creada", body = RespuestaYo),
         (status = 400, description = "Cuerpo JSON inválido", body = crate::error::CuerpoError),
         (status = 404, description = "Plantilla inexistente", body = crate::error::CuerpoError),
+        (status = 429, description = "Demasiadas entradas desde la misma IP (ver `Retry-After`)", body = crate::error::CuerpoError),
         (status = 503, description = "Límite de sesiones demo alcanzado", body = crate::error::CuerpoError),
     )
 )]
@@ -123,17 +124,17 @@ pub async fn entrar(
     jar: CookieJar,
     JsonOpcional(entrada): JsonOpcional<EntradaDemo>,
 ) -> Result<(CookieJar, Json<RespuestaYo>), ErrorApi> {
-    // Si ya traía una sesión previa en la cookie, la cerramos para no dejar copias huérfanas.
-    if let Some(cookie_previa) = jar.get(NOMBRE_COOKIE) {
-        let hash_previo = cuentas::services::hashear_token(cookie_previa.value());
-        let _ = cuentas::services::cerrar_sesion(&estado.bd, &hash_previo).await;
-    }
+    // Si ya traía una sesión, la nueva la reemplaza para no dejar copias huérfanas.
+    let hash_previo = jar
+        .get(NOMBRE_COOKIE)
+        .map(|cookie| cuentas::services::hashear_token(cookie.value()));
 
     let creada = cuentas::services::crear_sesion(
         &estado.bd,
         entrada.plantilla_id,
         estado.sesion.ttl_horas,
         estado.sesion.max_sesiones,
+        hash_previo.as_deref(),
     )
     .await
     .map_err(|err| match err {

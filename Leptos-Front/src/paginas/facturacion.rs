@@ -9,13 +9,13 @@ use leptos_router::hooks::use_navigate;
 use leptos_router::NavigateOptions;
 
 use crate::api::{
-    self, ErrorCliente,
+    self,
     tipos::{Boleta, EntradaMetodoPago, MetodoPago, ResumenFacturacion},
+    ErrorCliente,
 };
 use crate::componentes::icono::{Glifo, Icono};
 use crate::componentes::ui::{
-    Banda, Cargando, ContextoToast, ErrorBloque, EstadoVacio, Fondo, Insignia, Metrica, Modal,
-    Tono,
+    Banda, Cargando, ContextoToast, ErrorBloque, EstadoVacio, Fondo, Insignia, Metrica, Modal, Tono,
 };
 use crate::formato;
 use crate::paginas::portal::ContextoSesion;

@@ -21,15 +21,35 @@ pub static GRUPOS: &[Grupo] = &[
     Grupo {
         titulo: "Mi compra",
         secciones: &[
-            Seccion { titulo: "Inicio", ruta: RUTA_INICIO, glifo: Glifo::Inicio },
-            Seccion { titulo: "Pedidos", ruta: "/portal/pedidos", glifo: Glifo::Caja },
-            Seccion { titulo: "Suscripción", ruta: "/portal/suscripcion", glifo: Glifo::Estrella },
-            Seccion { titulo: "Facturación", ruta: "/portal/facturacion", glifo: Glifo::Boleta },
+            Seccion {
+                titulo: "Inicio",
+                ruta: RUTA_INICIO,
+                glifo: Glifo::Inicio,
+            },
+            Seccion {
+                titulo: "Pedidos",
+                ruta: "/portal/pedidos",
+                glifo: Glifo::Caja,
+            },
+            Seccion {
+                titulo: "Suscripción",
+                ruta: "/portal/suscripcion",
+                glifo: Glifo::Estrella,
+            },
+            Seccion {
+                titulo: "Facturación",
+                ruta: "/portal/facturacion",
+                glifo: Glifo::Boleta,
+            },
         ],
     },
     Grupo {
         titulo: "Cuenta",
-        secciones: &[Seccion { titulo: "Mi cuenta", ruta: "/portal/cuenta", glifo: Glifo::Usuario }],
+        secciones: &[Seccion {
+            titulo: "Mi cuenta",
+            ruta: "/portal/cuenta",
+            glifo: Glifo::Usuario,
+        }],
     },
 ];
 

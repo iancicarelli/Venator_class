@@ -1,5 +1,5 @@
 # Solo para DESARROLLO LOCAL: levanta PostgreSQL 16 para el backend.
-# No es la configuración de la VPS (eso es F8, en deploy/).
+# No es la configuración de producción (esa está en deploy/).
 #
 #   docker compose -f docker-compose.dev.yml up -d
 #

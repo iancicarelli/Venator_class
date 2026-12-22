@@ -151,6 +151,11 @@ pub async fn obtener_pedido_por_numero(
     cliente_id: i64,
     numero: &str,
 ) -> Result<PedidoDetalle, ErrorPedido> {
+    // Ningún número real lleva caracteres de control, y PostgreSQL rechaza `\0` con un error.
+    if numero.contains(char::is_control) {
+        return Err(ErrorPedido::NoEncontrado);
+    }
+
     let pedido = FilaPedido::find_by_statement(Statement::from_sql_and_values(
         DatabaseBackend::Postgres,
         "SELECT id, numero, creado_en, estado, subtotal, descuento, despacho, total,

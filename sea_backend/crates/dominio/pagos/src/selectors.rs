@@ -154,17 +154,22 @@ pub async fn obtener_facturacion(
     .one(bd)
     .await?;
 
-    let (por_pagar, cantidad_rechazadas, total_pagado_anio, cantidad_boletas_pagadas_anio, total_boletas) =
-        match totales {
-            Some(t) => (
-                t.por_pagar,
-                t.cantidad_rechazadas,
-                t.total_pagado_anio,
-                t.cantidad_boletas_pagadas_anio,
-                t.total_boletas.max(0) as usize,
-            ),
-            None => (0, 0, 0, 0, 0),
-        };
+    let (
+        por_pagar,
+        cantidad_rechazadas,
+        total_pagado_anio,
+        cantidad_boletas_pagadas_anio,
+        total_boletas,
+    ) = match totales {
+        Some(t) => (
+            t.por_pagar,
+            t.cantidad_rechazadas,
+            t.total_pagado_anio,
+            t.cantidad_boletas_pagadas_anio,
+            t.total_boletas.max(0) as usize,
+        ),
+        None => (0, 0, 0, 0, 0),
+    };
 
     let proximo_cobro = obtener_proximo_cobro(bd, cliente_id).await?;
     let metodo_principal = obtener_metodo_principal(bd, cliente_id).await?;

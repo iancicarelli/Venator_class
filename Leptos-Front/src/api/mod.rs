@@ -7,7 +7,7 @@ use std::fmt;
 
 use gloo_net::http::{Request, Response};
 use js_sys::{Array, Uint8Array};
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use wasm_bindgen::JsCast;
 use web_sys::{Blob, BlobPropertyBag, HtmlAnchorElement, RequestCredentials, Url};
 
@@ -43,9 +43,66 @@ struct CuerpoError {
     mensaje: String,
 }
 
+/// Recuerda en el navegador si había una sesión abierta, para distinguir "se te terminó" de "nunca
+/// entraste": la cookie es `HttpOnly` y, al vencer, desaparece sin dejar rastro.
+mod marca_sesion {
+    const CLAVE: &str = "venator_demo";
+    const ABIERTA: &str = "abierta";
+    const TERMINADA: &str = "terminada";
+
+    fn almacen() -> Option<web_sys::Storage> {
+        web_sys::window()?.local_storage().ok()?
+    }
+
+    fn leer() -> Option<String> {
+        almacen()?.get_item(CLAVE).ok()?
+    }
+
+    fn guardar(valor: &str) {
+        if let Some(almacen) = almacen() {
+            let _ = almacen.set_item(CLAVE, valor);
+        }
+    }
+
+    pub fn abrir() {
+        guardar(ABIERTA);
+    }
+
+    pub fn borrar() {
+        if let Some(almacen) = almacen() {
+            let _ = almacen.remove_item(CLAVE);
+        }
+    }
+
+    /// La API respondió que no hay sesión: si la había, es que terminó.
+    pub fn terminar() {
+        if leer().as_deref() == Some(ABIERTA) {
+            guardar(TERMINADA);
+        }
+    }
+
+    pub fn tomar_terminada() -> bool {
+        let terminada = leer().as_deref() == Some(TERMINADA);
+        if terminada {
+            borrar();
+        }
+        terminada
+    }
+}
+
+/// `true` una sola vez después de que una sesión abierta terminó sin que el visitante saliera.
+pub fn tomar_aviso_sesion_terminada() -> bool {
+    marca_sesion::tomar_terminada()
+}
+
+fn sin_sesion() -> ErrorCliente {
+    marca_sesion::terminar();
+    ErrorCliente::SinSesion
+}
+
 async fn interpretar<T: DeserializeOwned>(resp: Response) -> Result<T, ErrorCliente> {
     if resp.status() == 401 {
-        return Err(ErrorCliente::SinSesion);
+        return Err(sin_sesion());
     }
     if !resp.ok() {
         return Err(extraer_error(resp).await);
@@ -59,14 +116,23 @@ async fn extraer_error(resp: Response) -> ErrorCliente {
     let estado = resp.status();
     if let Ok(cuerpo) = resp.json::<CuerpoError>().await {
         if cuerpo.codigo == "sin_sesion" {
-            return ErrorCliente::SinSesion;
+            return sin_sesion();
         }
         return ErrorCliente::Api {
             codigo: cuerpo.codigo,
             mensaje: cuerpo.mensaje,
         };
     }
-    ErrorCliente::Red(format!("El servidor respondió con estado {estado}."))
+    // Sin el JSON de la API, la respuesta la dio algo intermedio (el proxy) o el servidor está caído.
+    ErrorCliente::Red(match estado {
+        429 => {
+            "Hiciste demasiadas solicitudes seguidas. Espera un momento y vuelve a intentar.".into()
+        }
+        502..=504 => {
+            "La demo no está disponible en este momento. Vuelve a intentar en unos minutos.".into()
+        }
+        _ => format!("El servidor respondió con estado {estado}."),
+    })
 }
 
 pub async fn get_json<T: DeserializeOwned>(ruta: &str) -> Result<T, ErrorCliente> {
@@ -75,7 +141,9 @@ pub async fn get_json<T: DeserializeOwned>(ruta: &str) -> Result<T, ErrorCliente
         .send()
         .await
         .map_err(|_| {
-            ErrorCliente::Red("No se pudo conectar con el servidor. Revisa que el backend esté arriba.".into())
+            ErrorCliente::Red(
+                "No se pudo conectar con el servidor. Revisa que el backend esté arriba.".into(),
+            )
         })?;
     interpretar(resp).await
 }
@@ -89,7 +157,9 @@ pub async fn post_json<B: Serialize, T: DeserializeOwned>(
         .json(cuerpo)
         .map_err(|_| ErrorCliente::Red("No se pudo preparar la solicitud.".into()))?;
     let resp = req.send().await.map_err(|_| {
-        ErrorCliente::Red("No se pudo conectar con el servidor. Revisa que el backend esté arriba.".into())
+        ErrorCliente::Red(
+            "No se pudo conectar con el servidor. Revisa que el backend esté arriba.".into(),
+        )
     })?;
     interpretar(resp).await
 }
@@ -101,7 +171,7 @@ pub async fn post_vacio(ruta: &str) -> Result<(), ErrorCliente> {
         .await
         .map_err(|_| ErrorCliente::Red("No se pudo conectar con el servidor.".into()))?;
     if resp.status() == 401 {
-        return Err(ErrorCliente::SinSesion);
+        return Err(sin_sesion());
     }
     if !resp.ok() {
         return Err(extraer_error(resp).await);
@@ -163,10 +233,13 @@ struct EntradaDemo {
 }
 
 pub async fn entrar_demo(plantilla_id: Option<i64>) -> Result<UsuarioSesion, ErrorCliente> {
-    post_json("/api/portal/demo/entrar", &EntradaDemo { plantilla_id }).await
+    let usuario = post_json("/api/portal/demo/entrar", &EntradaDemo { plantilla_id }).await?;
+    marca_sesion::abrir();
+    Ok(usuario)
 }
 
 pub async fn salir_demo() -> Result<(), ErrorCliente> {
+    marca_sesion::borrar();
     post_vacio("/api/portal/demo/salir").await
 }
 
@@ -297,7 +370,7 @@ pub async fn descargar_archivo(
         .map_err(|_| ErrorCliente::Red("No se pudo conectar con el servidor.".into()))?;
 
     if resp.status() == 401 {
-        return Err(ErrorCliente::SinSesion);
+        return Err(sin_sesion());
     }
     if !resp.ok() {
         return Err(extraer_error(resp).await);

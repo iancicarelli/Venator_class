@@ -49,10 +49,13 @@ pub async fn boletas(
     sesion: SesionDemo,
     Query(query): Query<FiltroBoletas>,
 ) -> Result<Json<ResumenFacturacion>, ErrorApi> {
-    let resumen =
-        pagos::selectors::obtener_facturacion(&estado.bd, sesion.cliente_id, query.filtro.as_deref())
-            .await
-            .map_err(mapear_error)?;
+    let resumen = pagos::selectors::obtener_facturacion(
+        &estado.bd,
+        sesion.cliente_id,
+        query.filtro.as_deref(),
+    )
+    .await
+    .map_err(mapear_error)?;
     Ok(Json(resumen))
 }
 

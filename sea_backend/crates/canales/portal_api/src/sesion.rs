@@ -60,7 +60,8 @@ pub fn construir_cookie(token: &str, segura: bool, ttl_horas: i64) -> Cookie<'st
 /// Construye la cookie expirada (`Max-Age=0`) para limpiar la sesión en el navegador al salir.
 pub fn cookie_expirada(segura: bool) -> Cookie<'static> {
     let sufijo_segura = if segura { "; Secure" } else { "" };
-    let texto = format!("{NOMBRE_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0{sufijo_segura}");
+    let texto =
+        format!("{NOMBRE_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0{sufijo_segura}");
     Cookie::parse_encoded(texto)
         .expect("formato de cookie expirada válido")
         .into_owned()

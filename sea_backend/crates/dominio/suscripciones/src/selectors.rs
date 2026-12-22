@@ -103,10 +103,7 @@ pub async fn obtener_resumen(
         .map(|p| p.beneficios.clone())
         .unwrap_or_default();
 
-    let plan_siguiente = planes
-        .iter()
-        .find(|p| p.orden > fila.plan_orden)
-        .cloned();
+    let plan_siguiente = planes.iter().find(|p| p.orden > fila.plan_orden).cloned();
 
     let actual = SuscripcionActual {
         plan_id: fila.plan_id,

@@ -4,12 +4,10 @@ use leptos_router::components::Outlet;
 use leptos_router::hooks::use_navigate;
 use leptos_router::NavigateOptions;
 
-use crate::api::{self, ErrorCliente, tipos::UsuarioSesion};
+use crate::api::{self, tipos::UsuarioSesion, ErrorCliente};
 use crate::componentes::icono::{Glifo, Icono};
 use crate::componentes::marco::{BarraLateral, BarraSuperior, MenuAbierto};
-use crate::componentes::ui::{
-    Cargando, ContenedorToasts, ContextoToast, ErrorBloque, Modal,
-};
+use crate::componentes::ui::{Cargando, ContenedorToasts, ContextoToast, ErrorBloque, Modal};
 
 /// Sesión demo activa compartida por contexto con el marco y todas las páginas del portal.
 #[derive(Clone, Copy)]

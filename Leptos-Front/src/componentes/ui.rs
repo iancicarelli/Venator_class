@@ -83,7 +83,11 @@ pub enum Fondo {
 /// Banda de color de marca con formas decorativas detrás del contenido. Es lo único "ruidoso"
 /// de cada pantalla: el resto queda en neutros. El texto encima va siempre en blanco.
 #[component]
-pub fn Banda(fondo: Fondo, #[prop(optional)] class: &'static str, children: Children) -> impl IntoView {
+pub fn Banda(
+    fondo: Fondo,
+    #[prop(optional)] class: &'static str,
+    children: Children,
+) -> impl IntoView {
     let (base, forma_a, forma_b) = match fondo {
         Fondo::Profundo => ("bg-tinta", "bg-marca", "bg-lavanda"),
         Fondo::Medio => ("bg-marca", "bg-tinta", "bg-lavanda"),
@@ -116,7 +120,9 @@ pub fn Banda(fondo: Fondo, #[prop(optional)] class: &'static str, children: Chil
 
 /// Indicador de carga limpio y centrado para peticiones asíncronas.
 #[component]
-pub fn Cargando(#[prop(into, default = "Cargando…".to_string())] mensaje: String) -> impl IntoView {
+pub fn Cargando(
+    #[prop(into, default = "Cargando…".to_string())] mensaje: String
+) -> impl IntoView {
     view! {
         <div
             role="status"

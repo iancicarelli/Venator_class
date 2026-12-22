@@ -24,6 +24,7 @@ utoipa     = { workspace = true }
 rand       = { workspace = true }
 base64     = { workspace = true }
 tokio      = { workspace = true }
+ipnet      = { workspace = true }
 
 [dev-dependencies]
 migracion      = { workspace = true }

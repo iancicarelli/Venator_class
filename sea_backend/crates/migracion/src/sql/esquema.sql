@@ -1,6 +1,6 @@
 -- Esquema propio de Venator (PostgreSQL 16).
 --
--- Clientes plantilla y copias (PROYECTO.md, A3): los clientes con `plantilla_id IS NULL` son las
+-- Clientes plantilla y copias: los clientes con `plantilla_id IS NULL` son las
 -- plantillas de la semilla y nunca se modifican. Entrar a la demo clona una plantilla a un cliente
 -- nuevo (con `plantilla_id` apuntando a ella) atado a una sesión; al expirar la sesión se borra la
 -- copia y, por `ON DELETE CASCADE`, todo lo que cuelga de ella.

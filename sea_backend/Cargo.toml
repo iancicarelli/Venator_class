@@ -27,7 +27,7 @@ publish = false
 # Verificadas juntas el 2026-11-23 (`cargo check` + `cargo tree -d`): una sola versión de sqlx,
 # axum-core y tower-service en el árbol. Al subir una, subir en bloque y volver a verificar.
 [workspace.dependencies]
-# Base de datos: PostgreSQL 16 (PROYECTO.md, A2).
+# Base de datos: PostgreSQL 16.
 sea-orm           = { version = "2.0.4", default-features = false, features = ["macros", "with-chrono", "with-json", "sqlx-postgres", "runtime-tokio-rustls"] }
 sea-orm-migration = { version = "2.0.4", default-features = false, features = ["sqlx-postgres", "runtime-tokio-rustls"] }
 
@@ -41,6 +41,8 @@ utoipa     = { version = "6.0.0", features = ["chrono", "axum_extras"] }   # con
 # Utilidades
 serde              = { version = "1.0.229", features = ["derive"] }
 serde_json         = "1.0.154"
+chrono-tz          = "0.10.4"    # hora de Chile para el reinicio diario
+ipnet              = "2.12.3"    # redes de confianza del proxy (CIDR)
 chrono             = { version = "0.4.45", features = ["serde"] }
 thiserror          = "2.0.21"
 anyhow             = "1.0.105"

@@ -23,7 +23,20 @@ struct FilaDirElim {
     principal: bool,
 }
 
-fn validar_largo(campo: &str, valor: &str, min: usize, max: usize) -> Result<(), ErrorCliente> {
+/// Rechaza nulos, saltos de línea y demás caracteres de control. Son campos de una sola línea y,
+/// además, PostgreSQL no acepta `\0` en `text`.
+fn validar_sin_control(campo: &str, valor: &str) -> Result<(), ErrorCliente> {
+    if valor.contains(char::is_control) {
+        return Err(ErrorCliente::Validacion(format!(
+            "{campo} contiene caracteres no permitidos"
+        )));
+    }
+    Ok(())
+}
+
+/// Valida un campo de texto: largo en caracteres y sin caracteres de control.
+fn validar_texto(campo: &str, valor: &str, min: usize, max: usize) -> Result<(), ErrorCliente> {
+    validar_sin_control(campo, valor)?;
     let largo = valor.chars().count();
     if largo < min || largo > max {
         return Err(ErrorCliente::Validacion(format!(
@@ -34,7 +47,7 @@ fn validar_largo(campo: &str, valor: &str, min: usize, max: usize) -> Result<(),
 }
 
 fn validar_correo(correo: &str) -> Result<(), ErrorCliente> {
-    validar_largo("el correo", correo, 3, 120)?;
+    validar_texto("el correo", correo, 3, 120)?;
     if correo.contains(char::is_whitespace) {
         return Err(ErrorCliente::Validacion(
             "el correo no puede contener espacios".into(),
@@ -73,15 +86,16 @@ pub async fn actualizar_perfil(
         .map(|t| t.trim().to_string())
         .filter(|t| !t.is_empty());
 
-    validar_largo("el nombre", &nombre, 1, 80)?;
-    validar_largo("el nombre corto", &nombre_corto, 1, 40)?;
+    validar_texto("el nombre", &nombre, 1, 80)?;
+    validar_texto("el nombre corto", &nombre_corto, 1, 40)?;
     validar_correo(&correo)?;
-    if let Some(ref tel) = telefono
-        && tel.chars().count() > 20
-    {
-        return Err(ErrorCliente::Validacion(
-            "el teléfono no puede superar los 20 caracteres".into(),
-        ));
+    if let Some(ref tel) = telefono {
+        validar_sin_control("el teléfono", tel)?;
+        if tel.chars().count() > 20 {
+            return Err(ErrorCliente::Validacion(
+                "el teléfono no puede superar los 20 caracteres".into(),
+            ));
+        }
     }
 
     let res = bd
@@ -151,18 +165,19 @@ pub async fn crear_direccion(
     let comuna = entrada.comuna.trim().to_string();
     let region = entrada.region.trim().to_string();
 
-    validar_largo("la etiqueta", &etiqueta, 1, 30)?;
-    validar_largo("la calle", &calle, 1, 80)?;
-    validar_largo("el número", &numero, 1, 10)?;
-    if let Some(ref d) = depto
-        && d.chars().count() > 20
-    {
-        return Err(ErrorCliente::Validacion(
-            "el depto u oficina no puede superar los 20 caracteres".into(),
-        ));
+    validar_texto("la etiqueta", &etiqueta, 1, 30)?;
+    validar_texto("la calle", &calle, 1, 80)?;
+    validar_texto("el número", &numero, 1, 10)?;
+    if let Some(ref d) = depto {
+        validar_sin_control("el depto u oficina", d)?;
+        if d.chars().count() > 20 {
+            return Err(ErrorCliente::Validacion(
+                "el depto u oficina no puede superar los 20 caracteres".into(),
+            ));
+        }
     }
-    validar_largo("la comuna", &comuna, 1, 40)?;
-    validar_largo("la región", &region, 1, 40)?;
+    validar_texto("la comuna", &comuna, 1, 40)?;
+    validar_texto("la región", &region, 1, 40)?;
 
     let txn = bd.begin().await?;
 

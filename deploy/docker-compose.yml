@@ -37,8 +37,12 @@ services:
       RUST_LOG: ${RUST_LOG:-info,sea_orm=warn,sqlx=warn}
       LOG_FORMATO: ${LOG_FORMATO:-json}
       COOKIE_SEGURA: ${COOKIE_SEGURA:-true}
-      SESION_TTL_HORAS: ${SESION_TTL_HORAS:-24}
+      SESION_TTL_HORAS: ${SESION_TTL_HORAS:-1}
       MAX_SESIONES_DEMO: ${MAX_SESIONES_DEMO:-200}
+      LIMITE_ENTRADAS_HORA: ${LIMITE_ENTRADAS_HORA:-10}
+      LIMITE_SOLICITUDES_MINUTO: ${LIMITE_SOLICITUDES_MINUTO:-240}
+      REDES_PROXY: ${REDES_PROXY:-}
+      HORA_REINICIO_DIARIO: ${HORA_REINICIO_DIARIO:-04:00}
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3300/api/salud"]
       interval: 30s

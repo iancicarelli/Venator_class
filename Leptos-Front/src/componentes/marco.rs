@@ -51,7 +51,11 @@ pub fn BarraLateral() -> impl IntoView {
 
     // Cerrar al navegar (incluye atrás/adelante del navegador).
     let ubicacion = use_location();
-    Effect::watch(move || ubicacion.pathname.get(), move |_, _, _| abierto.set(false), false);
+    Effect::watch(
+        move || ubicacion.pathname.get(),
+        move |_, _, _| abierto.set(false),
+        false,
+    );
 
     let escape = window_event_listener(ev::keydown, move |tecla| {
         if tecla.key() == "Escape" {
@@ -126,6 +130,9 @@ pub fn BarraLateral() -> impl IntoView {
     }
 }
 
+/// Aviso permanente del portal: chip en la barra desde `lg`, franja bajo ella en pantallas chicas.
+const AVISO_DEMO: &str = "Demo · datos ficticios";
+
 /// Encabezado superior: menú, ubicación y acciones secundarias (ayuda, notificaciones, usuario,
 /// salir).
 #[component]
@@ -175,7 +182,7 @@ pub fn BarraSuperior() -> impl IntoView {
 
     view! {
         <header class="sticky top-0 z-20 border-b border-borde bg-tarjeta/95 backdrop-blur">
-            <div class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-7">
+            <div class="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3 sm:px-7">
                 <button
                     type="button"
                     class="btn btn-2 btn-sm gap-1.5 pl-2.5"
@@ -187,7 +194,11 @@ pub fn BarraSuperior() -> impl IntoView {
                     <Icono glifo=Glifo::Menu class="size-[18px]"/>
                     <span class="hidden sm:inline">"Menú"</span>
                 </button>
-                <A href=RUTA_INICIO attr:class="no-underline">
+                // Bajo 360 px el nombre no cabe: queda el monograma y el texto solo para lectores.
+                <A
+                    href=RUTA_INICIO
+                    attr:class="no-underline max-[359px]:[&_.font-titulo]:sr-only"
+                >
                     <Marca/>
                 </A>
                 <p class="hidden border-l border-divisor pl-3 text-[13.5px] text-debil md:block">
@@ -204,7 +215,7 @@ pub fn BarraSuperior() -> impl IntoView {
                 </p>
 
                 <div class="ml-auto flex items-center gap-1.5">
-                    <span class="chip-demo hidden lg:inline-block">"Demo · datos ficticios"</span>
+                    <span class="chip-demo hidden lg:inline-block">{AVISO_DEMO}</span>
                     <button
                         type="button"
                         class="grid size-9 cursor-pointer place-items-center rounded-full text-debil transition-colors hover:bg-n-50 hover:text-fuerte"
@@ -218,7 +229,8 @@ pub fn BarraSuperior() -> impl IntoView {
                         <Icono glifo=Glifo::Ayuda class="size-[18px]"/>
                     </button>
 
-                    <div class="relative">
+                    // Bajo `sm` el panel se ancla al encabezado y ocupa el ancho; desde `sm`, a la campana.
+                    <div class="sm:relative">
                         <button
                             type="button"
                             class="relative grid size-9 cursor-pointer place-items-center rounded-full text-debil transition-colors hover:bg-n-50 hover:text-fuerte"
@@ -245,15 +257,17 @@ pub fn BarraSuperior() -> impl IntoView {
                         </button>
 
                         <Show when=move || notif_abiertas.get()>
+                            // Alto explícito: el `backdrop-blur` del encabezado hace que `fixed` se mida
+                            // contra él y no contra la pantalla.
                             <div
-                                class="fixed inset-0 z-20"
+                                class="fixed inset-x-0 top-0 z-20 h-dvh"
                                 aria-hidden="true"
                                 on:click=move |_| notif_abiertas.set(false)
                             ></div>
                             <div
                                 role="region"
                                 aria-label="Avisos de tu cuenta"
-                                class="tarjeta-elevada absolute right-0 z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden"
+                                class="tarjeta-elevada absolute inset-x-4 top-14 z-30 overflow-hidden sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-80"
                             >
                                 <div class="flex items-center justify-between border-b border-divisor px-4 py-3">
                                     <span class="etq text-[10.5px]">"Notificaciones"</span>
@@ -383,6 +397,9 @@ pub fn BarraSuperior() -> impl IntoView {
                     </button>
                 </div>
             </div>
+            // En pantallas chicas el aviso no cabe en la barra: va en una franja propia, dentro del
+            // encabezado fijo para que siga a la vista al desplazarse.
+            <p class="franja-demo lg:hidden">{AVISO_DEMO}</p>
         </header>
     }
 }

@@ -4,6 +4,11 @@
 use std::{net::SocketAddr, path::PathBuf, str::FromStr};
 
 use anyhow::{Context, anyhow, ensure};
+use chrono::{NaiveTime, TimeDelta};
+use portal_api::RedesProxy;
+
+/// 04:00, contado desde la medianoche.
+const HORA_REINICIO: TimeDelta = TimeDelta::hours(4);
 
 pub struct Config {
     pub url_bd: String,
@@ -14,11 +19,16 @@ pub struct Config {
     pub cookie_segura: bool,
     pub sesion_ttl_horas: i64,
     pub max_sesiones_demo: i64,
+    pub redes_proxy: RedesProxy,
+    pub limite_entradas_hora: usize,
+    pub limite_solicitudes_minuto: usize,
+    /// Hora de Chile a la que la BD vuelve a la semilla.
+    pub hora_reinicio: NaiveTime,
 }
 
 impl Config {
     pub fn desde_entorno() -> anyhow::Result<Self> {
-        let sesion_ttl_horas = opcional("SESION_TTL_HORAS", 24_i64)?;
+        let sesion_ttl_horas = opcional("SESION_TTL_HORAS", 1_i64)?;
         ensure!(
             sesion_ttl_horas >= 1,
             "SESION_TTL_HORAS debe ser mayor o igual a 1"
@@ -27,6 +37,12 @@ impl Config {
         ensure!(
             max_sesiones_demo >= 1,
             "MAX_SESIONES_DEMO debe ser mayor o igual a 1"
+        );
+        let limite_entradas_hora = opcional("LIMITE_ENTRADAS_HORA", 10_usize)?;
+        let limite_solicitudes_minuto = opcional("LIMITE_SOLICITUDES_MINUTO", 240_usize)?;
+        ensure!(
+            limite_entradas_hora >= 1 && limite_solicitudes_minuto >= 1,
+            "LIMITE_ENTRADAS_HORA y LIMITE_SOLICITUDES_MINUTO deben ser mayores o iguales a 1"
         );
 
         Ok(Self {
@@ -42,6 +58,10 @@ impl Config {
             cookie_segura: opcional("COOKIE_SEGURA", false)?,
             sesion_ttl_horas,
             max_sesiones_demo,
+            redes_proxy: opcional("REDES_PROXY", RedesProxy::default())?,
+            limite_entradas_hora,
+            limite_solicitudes_minuto,
+            hora_reinicio: opcional("HORA_REINICIO_DIARIO", NaiveTime::MIN + HORA_REINICIO)?,
         })
     }
 }
