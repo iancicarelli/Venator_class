@@ -1,5 +1,8 @@
 # Despliegue de Venator (Docker Compose + Caddy)
 
+> **No usar todavía en la VPS compartida.** Este compose publica los puertos 80/443 con su propio
+> Caddy, no se conecta a la red `proxy` y no limita CPU ni RAM. Se va a rehacer.
+
 ## Puesta en marcha
 
 ```bash

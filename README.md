@@ -77,6 +77,9 @@ cd sea_backend && cargo test --workspace
 
 ## Despliegue con Docker Compose + Caddy
 
+> **En revisión**: `deploy/` levanta su propio Caddy en los puertos 80/443, así que no sirve en un
+> servidor que ya tiene un proxy. Faltan además límites por IP y de recursos antes de publicar la demo.
+
 Ver la guía corta en [deploy/README.md](deploy/README.md):
 
 ```bash

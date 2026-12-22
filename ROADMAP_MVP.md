@@ -1,5 +1,10 @@
 # Venator — Revisión actual y Roadmap al MVP
 
+> **Documento histórico** (2026-12-16): describe cómo se construyó el MVP; el diagnóstico de la
+> sección 1 es anterior a ese trabajo. En la revisión del 2026-12-22 quedaron pendientes los límites
+> por IP y cabeceras de seguridad, la adaptación de `deploy/` a una VPS con proxy compartido, la
+> prueba de la imagen Docker y la integración continua.
+
 > **Enfoque:** Terminar un **MVP de portafolio** de punta a punta en Rust (`Leptos` + `axum` + `SeaORM` + `PostgreSQL`), ajustado al alcance real que ya proyecta el frontend y manteniendo un **backend pequeño, limpio y demostrable**, sin sobre-ingeniería.
 
 ---

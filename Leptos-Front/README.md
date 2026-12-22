@@ -1,8 +1,8 @@
 # Leptos-Front — cómo levantarlo
 
 Front del portal de clientes (Venator): **Leptos 0.8 CSR**, compilado a WebAssembly con
-**Trunk** y estilado con **Tailwind v4**. Por ahora es **solo visual**: no hay API ni sesión, y
-todos los datos que se ven salen de `src/demo.rs`.
+**Trunk** y estilado con **Tailwind v4**. Todos los datos vienen de la API de `sea_backend`, con una
+sesión demo por cookie.
 
 ## Requisitos
 
@@ -25,6 +25,9 @@ que falte. La primera vez tarda un poco.
 
 ## Desarrollo
 
+Necesita el backend corriendo en `127.0.0.1:3300` (ver `../sea_backend/README.md`); `trunk serve` le
+reenvía `/api` (bloque `[[proxy]]` de `Trunk.toml`).
+
 ```bash
 cd Leptos-Front
 trunk serve
@@ -33,10 +36,12 @@ trunk serve
 Abrir <http://127.0.0.1:3200>. Trunk recompila y recarga el navegador al guardar cambios en
 `src/`, `style/` o `index.html`.
 
-- `/` → entrada a la demo (un clic, sin credenciales)
-- `/portal` → Inicio; también se puede abrir directo, todavía no hay sesión
-- `/portal/facturacion` → boletas con filtros
-- `/portal/pedidos`, `/portal/suscripcion`, `/portal/cuenta` → "en construcción"
+- `/` → entrada a la demo (un clic, sin credenciales; 3 perfiles)
+- `/portal` → Inicio. Sin sesión, todo `/portal/*` vuelve a `/`
+- `/portal/pedidos` y `/portal/pedidos/:numero` → historial y detalle con seguimiento
+- `/portal/suscripcion` → comparar, cambiar, cancelar y reactivar el plan
+- `/portal/facturacion` → boletas, PDF, CSV y medios de pago
+- `/portal/cuenta` → datos personales, direcciones y preferencias
 
 Para abrirlo desde otro equipo de la red: `trunk serve --address 0.0.0.0`.
 
@@ -54,7 +59,7 @@ El perfil `release` de `Cargo.toml` ya está ajustado para tamaño.
 ```
 Leptos-Front/
 ├── index.html            punto de entrada de Trunk (favicon, Tailwind, crate Rust)
-├── Trunk.toml            puerto 3200, versión de Tailwind, proxy /api (comentado)
+├── Trunk.toml            puerto 3200, versión de Tailwind, proxy /api → :3300
 ├── rust-toolchain.toml   fija Rust 1.97.1 + wasm32
 ├── public/               favicon y fuentes (woff2 + licencias OFL), se copian tal cual a dist/
 ├── style/
@@ -63,10 +68,11 @@ Leptos-Front/
 └── src/
     ├── main.rs           monta la app
     ├── app.rs            rutas
-    ├── navegacion.rs     grupos y secciones del menú (lateral, inferior y miga)
-    ├── demo.rs           datos falsos (lo que después vendrá de la API)
-    ├── componentes/      marco (barra lateral/superior/inferior), íconos, kit de UI
-    └── paginas/          acceso, inicio, facturación, secciones pendientes, marco del portal
+    ├── navegacion.rs     grupos y secciones del menú (lateral y miga)
+    ├── api/              cliente HTTP y tipos de la API
+    ├── formato.rs        pesos, fechas, iniciales y estados
+    ├── componentes/      marco (barras lateral y superior), seguimiento, íconos, kit de UI
+    └── paginas/          acceso, marco del portal y las 5 secciones
 ```
 
 ## Convenciones
@@ -85,17 +91,13 @@ Leptos-Front/
 - Estados: componente `Insignia` con `Tono::{Ok, Aviso, Error, Neutro}`; siempre texto + punto.
 - Listas con celdas combinadas (dato principal + secundario en una celda) en vez de tablas.
 - Identificadores en español (`paginas`, `componentes`, `Tarjeta`).
-- Todo dato de ejemplo va en `src/demo.rs`, nunca hardcodeado en una página.
-
-## Cuando exista la API
-
-Descomentar el bloque `[[proxy]]` de `Trunk.toml` para que `trunk serve` reenvíe `/api` al
-backend local (`http://127.0.0.1:3300/api/`).
+- Los datos vienen de `src/api/`, nunca escritos en una página.
 
 ## Problemas comunes
 
 | Síntoma | Causa / solución |
 |---|---|
+| La entrada muestra un error al cargar los perfiles | El backend no está corriendo en `127.0.0.1:3300`. |
 | `can't find crate for 'core'` | Falta el target wasm. Ejecutar desde `Leptos-Front/` (para que aplique `rust-toolchain.toml`) o `rustup target add wasm32-unknown-unknown`. |
 | `Address already in use` (3200) | Otro `trunk serve` abierto. Cerrarlo o usar `trunk serve --port 3201`. |
 | Una clase de Tailwind no aplica | Las clases se leen de `src/` (`@source "../src"`); revisar que el color exista como token. |
