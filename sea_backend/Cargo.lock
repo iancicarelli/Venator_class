@@ -58,6 +58,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "axum",
+ "base64 0.22.1",
  "chrono",
  "chrono-tz",
  "cuentas",
@@ -65,7 +66,9 @@ dependencies = [
  "migracion",
  "portal_api",
  "sea-orm",
+ "sha2 0.10.9",
  "tokio",
+ "tower",
  "tower-http",
  "tracing",
  "tracing-subscriber",

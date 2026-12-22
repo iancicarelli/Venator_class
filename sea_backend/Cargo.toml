@@ -35,7 +35,7 @@ sea-orm-migration = { version = "2.0.4", default-features = false, features = ["
 tokio      = { version = "1.54.1", features = ["full"] }
 axum       = "0.8.9"
 axum-extra = { version = "0.12.6", features = ["cookie"] }
-tower-http = { version = "0.7.1", features = ["fs", "trace"] }   # estáticos del front + logs
+tower-http = { version = "0.7.1", features = ["fs", "set-header", "trace"] }   # estáticos, cabeceras y logs
 utoipa     = { version = "6.0.0", features = ["chrono", "axum_extras"] }   # contrato OpenAPI
 
 # Utilidades
@@ -50,8 +50,8 @@ tracing            = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
 dotenvy            = "0.15.7"
 rand               = "0.10.4"    # ids de sesión demo
-base64             = "0.22.1"    # id de sesión en la cookie
-sha2               = "0.10.9"    # hash SHA-256 del token de sesión demo
+base64             = "0.22.1"    # id de sesión en la cookie y hashes de la CSP
+sha2               = "0.10.9"    # hash del token de sesión demo y de los scripts de la CSP
 
 # Crates internos (path) para no repetir rutas relativas.
 clientes      = { path = "crates/dominio/clientes" }

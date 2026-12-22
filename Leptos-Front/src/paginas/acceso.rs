@@ -179,10 +179,6 @@ pub fn Login() -> impl IntoView {
                         .into_any()
                     }
                 }}
-
-                <p class="text-center font-mono text-xs text-debil">
-                    "Proyecto de portafolio · todos los datos son ficticios"
-                </p>
             </div>
         </main>
     }

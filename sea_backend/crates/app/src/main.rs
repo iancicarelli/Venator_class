@@ -6,9 +6,11 @@
 //! 4. Inicia dos tareas de fondo: la purga de sesiones demo expiradas cada 15 minutos y el
 //!    reinicio diario de la BD a la semilla.
 //! 5. Compone el router: `/api/*` → `portal_api`; el resto → estáticos del build de Trunk, con
-//!    fallback a `index.html` (el front es CSR con rutas propias).
+//!    fallback a `index.html` (el front es CSR con rutas propias). Todo sale con cabeceras de
+//!    seguridad.
 //! 6. Sirve con apagado ordenado (Ctrl+C / SIGTERM).
 
+mod cabeceras;
 mod config;
 mod reinicio;
 
@@ -121,18 +123,20 @@ async fn conectar(config: &Config) -> anyhow::Result<DatabaseConnection> {
 
 fn componer(estado: portal_api::EstadoApp, dir_estaticos: &Path) -> Router {
     let index = dir_estaticos.join("index.html");
-    if !index.is_file() {
+    let html = std::fs::read_to_string(&index).unwrap_or_else(|error| {
         tracing::warn!(
             dir = %dir_estaticos.display(),
-            "no hay build del front (falta index.html): corre `trunk build` en Leptos-Front"
+            %error,
+            "no hay build del front (no se pudo leer index.html): corre `trunk build` en Leptos-Front"
         );
-    }
+        String::new()
+    });
     let estaticos = ServeDir::new(dir_estaticos).fallback(ServeFile::new(index));
 
-    Router::new()
+    let app = Router::new()
         .nest("/api", portal_api::router(estado))
-        .fallback_service(estaticos)
-        .layer(TraceLayer::new_for_http())
+        .fallback_service(estaticos);
+    cabeceras::aplicar(app, cabeceras::politica_contenido(&html)).layer(TraceLayer::new_for_http())
 }
 
 async fn senal_de_apagado() {
