@@ -1,6 +1,7 @@
 # Documentos internos (no se publican)
 CLAUDE.md
 PROYECTO.md
+/docs/
 
 # Secretos
 .env

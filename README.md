@@ -1,113 +1,72 @@
-# Venator — Portal de clientes
+# Venator
 
-> *Venator* (lat.): cazador.
+**Portal de clientes de una tienda ficticia.** Es el sitio donde un cliente entra para seguir sus
+pedidos, revisar sus boletas, cambiar su plan y actualizar sus datos.
 
-Portal web de autogestión postventa para clientes de una multitienda **ficticia**, escrito de punta a punta en **Rust**: frontend en **Leptos 0.8 (WebAssembly)** y backend en **axum 0.8 + SeaORM 2 + PostgreSQL 16**, servidos juntos desde un único binario.
+Es un proyecto de portafolio. La tienda no existe y todos los datos son inventados.
 
-Es un proyecto de **portafolio** diseñado para probarse en **un clic sin registrarse**: el visitante elige uno de 3 perfiles de demostración (`Martina Fuentes · Premium`, `Tomás Herrera · Ultra`, `Javiera Soto · Gratis`) y opera sobre una copia aislada en base de datos, con todos los datos ficticios.
+![Pantalla de inicio de Venator, con el pedido en camino y el resumen de la cuenta](capturas/inicio.png)
 
----
+## Qué se puede hacer
 
-## Qué se puede probar
+### Entrar con un clic
+No hay que registrarse ni inventar una contraseña. Se elige uno de tres clientes de ejemplo, cada
+uno con una situación distinta, y listo.
 
-- **Acceso demo sin credenciales (anti-phishing):** 3 perfiles plantilla con escenarios distintos (pedido en camino, plan Ultra sin upgrade, plan Gratis sin teléfono ni cobros pendientes).
-- **Inicio (`/portal`):** seguimiento vertical del pedido en curso, métricas calculadas en backend (próximo cobro, compras de los últimos 12 meses y ahorro estimado del plan), compras recientes clicables y tarjeta de suscripción.
-- **Pedidos (`/portal/pedidos` y `/portal/pedidos/:numero`):** historial con filtros por estado, detalle completo con productos, desglose (`subtotal`, `descuento`, `despacho`, `total`), dirección histórica de entrega, timeline paso a paso y vínculo a la boleta asociada.
-- **Suscripción (`/portal/suscripcion`):** comparador de planes (`Gratis`, `Premium`, `Ultra`) con diferencia mensual, cambio de plan, cancelación y reactivación sincronizados con la boleta pendiente.
-- **Facturación (`/portal/facturacion`):** filtros y paginación de boletas, modal de detalle, **descarga de comprobante PDF** generado en memoria en Rust puro, **exportación CSV**, **reintento de cobros rechazados** y gestión de **medios de pago ficticios** (solo marca y últimos 4 dígitos).
-- **Mi cuenta (`/portal/cuenta`):** edición de perfil personal, libreta de direcciones (crear, marcar principal, eliminar) y switches inmediatos de preferencias de avisos.
-- **Ayuda y notificaciones:** modal informativo con botón **"Reiniciar datos de mi demo"** y acceso directo al contrato `/api/openapi.json`, además de campana de avisos derivados dinámicamente.
+![Pantalla de entrada con tres perfiles de ejemplo](capturas/acceso.png)
 
----
+### Seguir un pedido
+Cada compra muestra sus productos, el total pagado, la dirección de entrega y en qué etapa va el
+envío.
 
-## Decisiones de arquitectura
+![Detalle de un pedido con sus productos y el seguimiento del envío](capturas/pedido.png)
 
-| Decisión | Cómo está resuelto |
-|---|---|
-| **100% Rust full-stack** | Frontend CSR en Leptos 0.8 + Tailwind v4 compilado a WASM (`wasm-opt -z`) y servido como estáticos con fallback SPA desde el mismo binario `sea_backend`. |
-| **Monolito modular estricto** | Workspace dividido en `app` → `canales/portal_api` → `dominio/{clientes, cuentas, pagos, pedidos, suscripciones}` + `migracion`, con dependencias en una sola dirección. |
-| **Sesiones demo aisladas** | Entrar clona en una transacción la plantilla elegida (`clientes.plantilla_id`), guarda solo el hash SHA-256 del token en `sesiones_demo` (cookie `HttpOnly` + `SameSite=Lax`) y borra todo por `ON DELETE CASCADE` al salir o expirar (purga automática cada 15 min + `pg_advisory_xact_lock` para respetar `MAX_SESIONES_DEMO`). |
-| **Demo que no envejece** | Las fechas de la semilla son relativas a hoy (`America/Santiago`) y, además, al clonar cada sesión se desplazan automáticamente al día actual. |
-| **Sin dependencias pesadas** | Comprobante PDF 1.4 generado en memoria en Rust puro (`Helvetica` con `WinAnsiEncoding`) y exportación CSV sin librerías del sistema. |
-| **Contrato y observabilidad** | `GET /api/openapi.json` autogenerado con `utoipa`, `GET /api/salud` (200/503) para healthcheck, errores uniformes `{ "codigo", "mensaje" }` y logs `tracing` (texto o JSON). |
+### Comparar y cambiar de plan
+Los tres planes se ven lado a lado, con lo que incluye cada uno y cuánto más o menos se pagaría. Se
+puede cambiar, cancelar y reactivar.
 
----
+![Comparación de los planes Gratis, Premium y Ultra](capturas/suscripcion.png)
 
-## Stack
+### Revisar los cobros
+Las boletas se filtran, se descargan en PDF o se exportan a una planilla. Si un cobro falló, se puede
+reintentar. Ningún pago es real.
 
-| Capa | Tecnología |
-|---|---|
-| Frontend | Rust · Leptos 0.8 (CSR / WASM) · Trunk · Tailwind CSS v4 (sin Node) |
-| Backend | Rust · axum 0.8 · SeaORM 2 · PostgreSQL 16 · utoipa |
-| Despliegue | Docker multi-stage · Docker Compose · Caddy 2 (HTTPS automático) |
+![Lista de boletas con su estado y opción de descarga](capturas/facturacion.png)
 
----
+### Mantener los datos al día
+Datos de contacto, direcciones de despacho y preferencias de avisos.
 
-## Ejecución local (3 pasos)
+![Formulario de datos personales y direcciones](capturas/cuenta.png)
 
-Requisitos: `rustup` (el toolchain `1.97.1` y el target `wasm32-unknown-unknown` se instalan automáticamente), `trunk` (`cargo install trunk --locked`) y Docker.
+### Usarlo desde el teléfono
+Todas las pantallas se adaptan al celular.
 
-```bash
-# 1. Levantar PostgreSQL 16 de desarrollo (127.0.0.1:5434) y copiar variables
-cd sea_backend
-docker compose -f docker-compose.dev.yml up -d
-cp .env.example .env && chmod 600 .env
+<p>
+  <img src="capturas/movil-inicio.png" width="30%" alt="Inicio en el teléfono" />
+  <img src="capturas/movil-pedido.png" width="30%" alt="Detalle de un pedido en el teléfono" />
+  <img src="capturas/movil-suscripcion.png" width="30%" alt="Suscripción en el teléfono" />
+</p>
 
-# 2. Compilar el frontend (o usar `trunk serve` en otra terminal para hot-reload en :3200)
-(cd ../Leptos-Front && trunk build)
+## Qué demuestra este proyecto
 
-# 3. Levantar el servidor (aplica migraciones y semilla automáticamente al arrancar)
-cargo run
-```
+- **Un producto completo**, no solo pantallas: diseño, lógica de negocio y base de datos trabajando
+  juntos.
+- **Cuidado por quien lo prueba**: cada visitante recibe su propia copia de los datos. Puede cambiar
+  lo que quiera sin afectar a nadie y volver a empezar cuando lo desee.
+- **Atención al detalle**: mensajes claros cuando algo falla, confirmación antes de las acciones
+  importantes y una identidad visual propia.
+- **Pruebas automáticas** que recorren las acciones principales y comprueban que los datos de
+  ejemplo no se alteren.
 
-Abrir <http://127.0.0.1:3300> (o <http://127.0.0.1:3200> si usas `trunk serve`, con proxy automático a `/api`).
+## Con qué está hecho
 
-### Verificación y tests
+Todo el proyecto está escrito en **Rust**, tanto lo que se ve en el navegador (Leptos) como el
+servidor (axum). Los datos se guardan en **PostgreSQL** y los estilos usan **Tailwind CSS**.
 
-```bash
-# Pruebas de integración contra PostgreSQL real (migraciones + flujo HTTP completo de portal_api)
-cd sea_backend && cargo test --workspace
+## Probarlo en tu computador
 
-# Linter estricto en backend y frontend
-(cd sea_backend && cargo clippy --workspace --all-targets -- -D warnings)
-(cd Leptos-Front && cargo clippy --target wasm32-unknown-unknown --all-targets -- -D warnings)
-```
+Los pasos están en **[INSTRUCCIONES.md](INSTRUCCIONES.md)**.
 
 ---
 
-## Despliegue con Docker Compose + Caddy
-
-> **En revisión**: `deploy/` levanta su propio Caddy en los puertos 80/443, así que no sirve en un
-> servidor que ya tiene un proxy. Faltan además límites por IP y de recursos antes de publicar la demo.
-
-Ver la guía corta en [deploy/README.md](deploy/README.md):
-
-```bash
-cd deploy
-cp .env.example .env && chmod 600 .env
-docker compose up -d --build
-```
-
----
-
-## Capturas
-
-> Agrega aquí tus capturas tomadas en navegador (`docs/capturas/`) para la portada del repositorio:
-> - Acceso demo (selector de 3 perfiles)
-> - Inicio (seguimiento del pedido activo + métricas)
-> - Pedidos y detalle de envío
-> - Comparador de suscripción
-> - Facturación (boletas, PDF y medios de pago)
-
----
-
-## Estructura del repositorio
-
-```text
-Venator_Class/
-├── Leptos-Front/         Front Leptos 0.8 CSR + Tailwind v4 (ver su README)
-├── sea_backend/          Backend Rust: app, migracion, canales/portal_api y dominio/*
-├── deploy/               Docker Compose de producción, Caddyfile y .env.example
-├── Dockerfile            Build multi-stage (Trunk release + Cargo release → bookworm-slim)
-└── ROADMAP_MVP.md        Planificación y seguimiento de fases del MVP
-```
+Hecho por [Ian Cicarelli](https://github.com/iancicarelli).
