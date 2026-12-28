@@ -23,7 +23,7 @@ WORKDIR /app/sea_backend
 COPY sea_backend/Cargo.toml sea_backend/Cargo.lock ./
 COPY sea_backend/crates ./crates
 
-RUN cargo build --release --bin sea_backend --bin migracion
+RUN cargo build --release --locked --workspace --bin sea_backend --bin migracion
 
 # ── Etapa 3: imagen final liviana (solo binario + CLI migracion + estáticos del front) ───────────
 FROM debian:bookworm-slim AS runtime

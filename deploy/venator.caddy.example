@@ -1,0 +1,10 @@
+# Sitio de Venator para el Caddy compartido. Copiar como `venator.caddy` a la carpeta de sitios del
+# proxy, cambiar DOMINIO, validar y recargar.
+#
+# `security_headers` es un snippet del proxy (HSTS, nosniff, Referrer-Policy). La CSP y las demás
+# cabeceras las pone la aplicación.
+DOMINIO {
+	import security_headers
+	encode zstd gzip
+	reverse_proxy venator-web:3300
+}

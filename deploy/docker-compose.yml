@@ -1,39 +1,54 @@
-# Despliegue de producción / VPS de Venator (PostgreSQL 16 + Venator + Caddy con HTTPS).
+# Producción: Venator + PostgreSQL 16, detrás de un proxy inverso compartido que pone el HTTPS.
 #
-# Uso desde la carpeta deploy/:
-#   cp .env.example .env && chmod 600 .env   # ajustar DOMINIO y POSTGRES_PASSWORD
-#   docker compose up -d --build
+# - Ningún servicio publica puertos: solo se llega a la web por la red externa `proxy-venator`.
+# - La imagen llega ya construida (`docker load`); aquí no se compila nada.
+# - Variables en `.env` (ver `.env.example`).
+#
+# Para probarlo en un computador, ver `docker-compose.local.yml`.
 name: venator
+
+x-comun: &comun
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
 
 services:
   bd:
+    <<: *comun
     image: postgres:16-alpine
-    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-venator}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
       POSTGRES_DB: ${POSTGRES_DB:-venator}
     volumes:
       - venator_bd:/var/lib/postgresql/data
+    networks:
+      - interna
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 100
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-venator} -d ${POSTGRES_DB:-venator}"]
       interval: 10s
       timeout: 3s
       retries: 10
 
-  venator:
-    build:
-      context: ..
-      dockerfile: Dockerfile
-    restart: unless-stopped
+  # El healthcheck viene en la imagen (Dockerfile).
+  web:
+    <<: *comun
+    image: venator:${VENATOR_VERSION:?define VENATOR_VERSION en .env}
+    pull_policy: never
     depends_on:
       bd:
         condition: service_healthy
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-venator}:${POSTGRES_PASSWORD}@bd:5432/${POSTGRES_DB:-venator}
       DB_MAX_CONEXIONES: ${DB_MAX_CONEXIONES:-5}
-      DIRECCION: 0.0.0.0:3300
-      DIR_ESTATICOS: /srv/venator/dist
       RUST_LOG: ${RUST_LOG:-info,sea_orm=warn,sqlx=warn}
       LOG_FORMATO: ${LOG_FORMATO:-json}
       COOKIE_SEGURA: ${COOKIE_SEGURA:-true}
@@ -41,32 +56,27 @@ services:
       MAX_SESIONES_DEMO: ${MAX_SESIONES_DEMO:-200}
       LIMITE_ENTRADAS_HORA: ${LIMITE_ENTRADAS_HORA:-10}
       LIMITE_SOLICITUDES_MINUTO: ${LIMITE_SOLICITUDES_MINUTO:-240}
-      REDES_PROXY: ${REDES_PROXY:-}
+      REDES_PROXY: ${REDES_PROXY:?define REDES_PROXY en .env con la subred de proxy-venator}
       HORA_REINICIO_DIARIO: ${HORA_REINICIO_DIARIO:-04:00}
-    healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3300/api/salud"]
-      interval: 30s
-      timeout: 3s
-      start_period: 15s
-      retries: 3
+    networks:
+      interna:
+      proxy-venator:
+        aliases:
+          - venator-web
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 100
 
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    depends_on:
-      venator:
-        condition: service_healthy
-    environment:
-      DOMINIO: ${DOMINIO:-:80}
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
+networks:
+  interna:
+    internal: true
+  proxy-venator:
+    external: true
 
 volumes:
   venator_bd:
-  caddy_data:
-  caddy_config:

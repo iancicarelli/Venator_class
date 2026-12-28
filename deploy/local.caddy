@@ -1,0 +1,17 @@
+# Caddy de la prueba local, con un certificado propio (el navegador avisará que no es de confianza).
+# El sitio de producción es venator.caddy.example.
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+venator.localhost {
+	tls internal
+	import security_headers
+	encode zstd gzip
+	reverse_proxy venator-web:3300
+}

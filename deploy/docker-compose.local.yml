@@ -1,0 +1,30 @@
+# Solo para PROBAR EN LOCAL la configuración de producción: construye la imagen y agrega un Caddy de
+# prueba. Desde la carpeta deploy/:
+#
+#   docker compose --env-file local.env up -d --build     # https://venator.localhost:8443
+#   docker compose --env-file local.env down -v           # apagar y borrar los datos de prueba
+#
+# `local.env` ya indica que se use este archivo junto a docker-compose.yml.
+services:
+  web:
+    build:
+      context: ..
+
+  caddy:
+    image: caddy:2
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8443:443"
+    volumes:
+      - ./local.caddy:/etc/caddy/Caddyfile:ro
+    networks:
+      - proxy-venator
+
+networks:
+  # En producción esta red ya existe y es del proxy; aquí se crea una propia.
+  proxy-venator: !override
+    ipam:
+      config:
+        - subnet: 172.30.101.0/24
