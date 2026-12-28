@@ -3,7 +3,12 @@
 **Portal de clientes de una tienda ficticia.** Es el sitio donde un cliente entra para seguir sus
 pedidos, revisar sus boletas, cambiar su plan y actualizar sus datos.
 
-Es un proyecto de portafolio. La tienda no existe y todos los datos son inventados.
+Es un proyecto de portafolio, creado para explorar el funcionamiento de **Rust** en un producto
+completo. La tienda no existe y todos los datos son inventados.
+
+### 👉 [Probar la demo en vivo](https://venator.testarossa.cl)
+
+Sin registro ni contraseña: se elige un perfil de ejemplo y se entra.
 
 ![Pantalla de inicio de Venator, con el pedido en camino y el resumen de la cuenta](capturas/inicio.png)
 
